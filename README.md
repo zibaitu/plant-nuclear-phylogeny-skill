@@ -53,7 +53,8 @@ python pipeline/check.py pipeline/examples/Demo Demo project
 
 ~~~text
 使用 $plant-nuclear-phylogeny 分析 Rosales，项目目录为 E:/Rosales。
-先核对物种与外群，再逐篇记录核基因树的 DOI、图号和分支依据。
+先核对物种与外群，优先检索近五年、重点核对近两年的核基因研究。
+逐篇记录发表年份、DOI、图号和分支依据。
 保留证据不足的多叉关系，排除叶绿体和线粒体证据。
 将已核实的 WGDI 自比结果和文献加倍事件绘成项目版，并提交核查报告。
 ~~~
