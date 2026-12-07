@@ -1,0 +1,124 @@
+a=commandArgs(TRUE)
+stopifnot(length(a)>=3,a[3]%in%c("project","expanded"))
+library(ape)
+readtab=function(f) read.delim(file.path(a[1],f),colClasses="character",quote="",na.strings=NULL,fileEncoding="UTF-8-BOM")
+s=readtab("species.tsv"); e=readtab("events.tsv")
+t=read.tree(file.path(a[1],"tree.nwk"))
+id=sub("_.*","",t$tip.label); n=length(id); k=nrow(e)
+stopifnot(n>=2,!anyDuplicated(id),!anyDuplicated(s$id),setequal(id,s$id),!anyDuplicated(e$event_id),all(nzchar(e$reference)),all(nzchar(s$group)),all(nzchar(s$scientific_name)))
+s=s[match(id,s$id),]
+for(v in c(s$syntenic_blocks,s$syntenic_genes))stopifnot(grepl("^([0-9]+|—)$",v))
+parid=integer(n+t$Nnode);parid[t$edge[,2]]=t$edge[,1]
+kids=function(i)t$edge[t$edge[,1]==i,2]
+desc=function(i)if(i<=n)i else unlist(lapply(kids(i),desc))
+root=n+1
+anchor=function(v){
+ if(v=="@root")return(root)
+ z=trimws(strsplit(v,",")[[1]])
+ m=match(z,id);stopifnot(!anyNA(m),!anyDuplicated(m))
+ b=if(length(m)==1)m else getMRCA(t,m)
+ if(!setequal(desc(b),m))stop("Non-clade: ",v)
+ b
+}
+b=vapply(e$descendant_ids,anchor,numeric(1));stopifnot(!anyDuplicated(b))
+tent=file.path(a[1],"tentative.txt")
+u=if(file.exists(tent))sapply(readLines(tent),anchor) else integer()
+ev=c("Nuclear tree + Ks","Nuclear-tree evidence","Synteny + Ks","Comparative genomics")
+ec=c("#8B315F","#3D5695","#E08214","#1E7269")
+typ=match(e$evidence,ev)
+for(i in which(is.na(typ))){
+ h=tolower(e$evidence[i])
+ typ[i]=if(grepl("nuclear gene",h))if(grepl("ks",h))1 else 2 else if(grepl("synteny",h))if(grepl("ks",h))3 else 4 else stop(h)
+}
+p=s$ploidy_display
+pc=ifelse(p=="—",6,ifelse(grepl("ALLO",p),1,ifelse(grepl("Variable|/",p),3,ifelse(grepl("Hybrid",p),4,ifelse(grepl("Meso",p),5,2)))))
+fills=c("#A9CCEE","#A9D6C2","#F3CF9A","#E8B9D2","#D4C4E8","#F1F4F6")
+pl=c("Allopolyploid","Reported ploidy / 2n","Variable cytotype","Hybrid accession","Ancient octoploidy","No annotation")
+pal=c("#0072B2","#E69F00","#009E73","#CC79A7","#56B4E9","#D55E00","#7B5EA7","#F0E442","#332288","#999999")
+depth=function(i)if(i==root)0 else 1+depth(parid[i])
+d=sapply(seq_along(parid),depth)
+step=max(12,if(n<15)104/max(d) else 94/max(d)); gw=max(34,max(nchar(s$group))*1.9)
+x=gw+14+d*step;x[1:n]=max(x)+3
+nm=max(x)+2;tab=nm+max(43,max(nchar(s$scientific_name))*1.75)
+proj=a[3]=="project"; W=max(245,tab+if(proj)109 else 6)
+dy=if(n<15)7 else 3.8
+y=31+(0:(n-1))*dy
+for(i in root:length(parid))y[i]=mean(range(y[desc(i)]))
+# Internal branches meet the midpoint of the immediate children.
+for(i in order(d,decreasing=TRUE))if(i>n)y[i]=mean(range(y[kids(i)]))
+bottom=max(y)+6
+lines=unlist(lapply(seq_len(k),function(i)strwrap(paste(e$event_id[i],e$event[i],if(nzchar(e$literature_ks[i]))paste(" | Ks",e$literature_ks[i])," | ",e$reference[i]),width=floor(W/1.6))))
+H=bottom+36-6*(!proj)-6*(k==0)+4*length(lines)
+ink="#1F2F40";rule="#C9D6E0"
+if(.Platform$OS.type=="windows")windowsFonts(Arial=windowsFont("Arial"))
+draw=function(){
+ par(mar=rep(0,4),xaxs="i",yaxs="i",family="Arial")
+ plot.new();plot.window(c(0,W),c(H,0))
+ tx=function(x,y,z,size=6.2,font=1,adj=0,col=ink)text(x,y,z,cex=size/12,font=font,adj=c(adj,.5),col=col)
+ ln=function(y)segments(5,y,W-5,y,col=rule,lwd=.25*96/25.4)
+ tx(5,6,a[2],16,2);tx(5,14,"Nuclear phylogeny  /  Literature synthesis",8.5)
+ ln(26);ln(bottom)
+ g=rle(s$group);end=cumsum(g$lengths)
+ for(j in seq_along(end)){
+ lo=end[j]-g$lengths[j]+1;hi=end[j]
+ rect(gw-2,y[lo]-dy/2,gw,y[hi]+dy/2,col=pal[(j-1)%%10+1],border=NA)
+ tx(gw-4,mean(y[c(lo,hi)]),g$values[j],6.5,2,1)
+ if(j>1)ln(y[lo]-dy/2)
+ }
+ branch=function(...)segments(...,col="#516679",lwd=.4*96/25.4,lend="round")
+
+ left=rep(gw+1,length(x));left[-root]=x[parid[-root]]
+ branch(left,y,x,y)
+ for(i in root:length(x)){
+ z=range(y[kids(i)]);branch(x[i],z[1],x[i],z[2])
+ if(length(kids(i))>2)points(x[i],y[i],pch=21,bg="white",col="#516679",cex=.65)
+ }
+ if(length(u))points(x[u],y[u],pch=5,col="#98652E",cex=.8)
+ mark=function(xx,yy,j)points(xx,yy,pch=c(8,18,16,15)[j],cex=.75,lwd=1.1,col=ec[j])
+ for(i in seq_len(k)){
+ h=b[i];xx=left[h]+1.8
+ lab=e$event_id[i]
+ ks=e$literature_ks[i]
+ if(nzchar(ks)){
+  full=paste(lab,"· Ks",ks)
+  if(strwidth(full,cex=6.2/12,font=2)+5<x[h]-left[h]) lab=full
+ }
+ mark(xx,y[h],typ[i]);tx(xx+2,y[h]-1.32,lab,6.2,2,col=ec[typ[i]])
+ }
+ tx(nm,y[1:n],s$scientific_name,7,3)
+ if(proj){
+ tx(tab+46,18,"WGDI self-comparison",7.2,2,.5)
+ count=function(v)ifelse(v=="—","—",format(as.numeric(replace(v,v=="—",NA)),big.mark=",",scientific=FALSE,trim=TRUE))
+ blocks=as.numeric(replace(s$syntenic_blocks,s$syntenic_blocks=="—",NA))
+ yy=y[seq_len(n)]
+ rect(tab+12,yy-1.48,tab+77,yy+1.48,col=rep(c("#F4F8FA","#FFFFFF"),length.out=n),border=NA)
+ segments(tab+14,yy,tab+14+17*blocks/max(1,blocks,na.rm=TRUE),yy,col="#3D7E8E",lwd=.52*96/25.4,lend="round")
+ for(j in 1:4){
+ xx=tab+c(10,48,72,89)[j]
+ tx(xx,23,c("ID","Syntenic blocks","Syntenic genes","Ploidy / 2n")[j],6.5,2,if(j==4).5 else 1)
+ if(j==4)rect(xx-12,y[1:n]-1.48,xx+12,y[1:n]+1.48,col=fills[pc],border=NA)
+ tx(xx,y[1:n],list(id,count(s$syntenic_blocks),count(s$syntenic_genes),p)[[j]],6.2,if(j==1)2 else 1,if(j==4).5 else 1)
+ }
+ }
+ legendrow=function(yy,title,js,labels,marks){
+ tx(5,yy,title,6.5,2)
+ for(i in seq_along(js)){
+ xx=34+(i-1)*(W-35)/length(js);j=js[i]
+ if(marks)mark(xx,yy,j) else rect(xx-2,yy-1.3,xx+2,yy+1.3,col=fills[j],border=NA)
+ tx(xx+3,yy,labels[j])
+ }}
+ yy=bottom+5
+ if(k){legendrow(yy,"WGD evidence",sort(unique(typ)),ev,TRUE);yy=yy+6}
+ if(proj){legendrow(yy,"Ploidy / 2n",sort(unique(pc)),pl,FALSE);yy=yy+6}
+ ln(yy-2)
+ if(length(lines))tx(5,yy+2+4*(seq_along(lines)-1),lines)
+ yy=yy+4*length(lines)+4;ln(yy)
+ tx(5,yy+4,paste("Branch lengths are schematic.",if(any(table(parid)>2))"Open circles indicate unresolved nodes.",if(length(u))"Open diamonds indicate provisional splits."))
+ if(proj)tx(5,yy+8,"Syntenic genes count unique anchors.   —  unavailable.   *  literature cytotype.")
+ dev.off()
+}
+stopifnot(grepl("^[A-Za-z][A-Za-z0-9_-]*$",a[2]))
+out=file.path(a[1],paste0(a[2],"_",a[3]))
+cairo_pdf(paste0(out,".pdf"),width=W/25.4,height=H/25.4,pointsize=12);draw()
+svglite::svglite(paste0(out,".svg"),width=W/25.4,height=H/25.4,pointsize=12);draw()
+cat(n,k,"tips/events\n")

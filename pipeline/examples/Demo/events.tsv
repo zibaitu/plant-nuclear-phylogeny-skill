@@ -1,0 +1,2 @@
+order	event_id	event	descendant_ids	evidence	literature_ks	reference
+Demo	E01	Illustrative WGD	B2,B3	Synteny + Ks	0.35	Simulated example only

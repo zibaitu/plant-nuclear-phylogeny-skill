@@ -1,0 +1,6 @@
+id	scientific_name	group	syntenic_blocks	syntenic_genes	ploidy_display
+A1	Example taxon A1	Group A	350	1700	2x
+A2	Example taxon A2	Group A	700	3400	2x
+B1	Example taxon B1	Group B	1050	5100	2x
+B2	Example taxon B2	Group B	1400	6800	2x
+B3	Example taxon B3	Group B	1750	8500	2x

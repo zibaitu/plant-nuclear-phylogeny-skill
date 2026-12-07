@@ -1,0 +1,111 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='875.91pt' height='297.64pt' viewBox='0 0 875.91 297.64'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: #FFFFFF;'/>
+<defs>
+  <clipPath id='cpMC4wMHw4NzUuOTF8MC4wMHwyOTcuNjQ='>
+    <rect x='0.00' y='0.00' width='875.91' height='297.64' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw4NzUuOTF8MC4wMHwyOTcuNjQ=)'>
+<text x='14.17' y='22.74' style='font-size: 16.00px; font-weight: bold;fill: #1F2F40; font-family: "Arial";' textLength='44.48px' lengthAdjust='spacingAndGlyphs'>Demo</text>
+<text x='14.17' y='42.73' style='font-size: 8.50px;fill: #1F2F40; font-family: "Arial";' textLength='156.02px' lengthAdjust='spacingAndGlyphs'>Nuclear phylogeny  /  Literature synthesis</text>
+<line x1='14.17' y1='73.70' x2='861.73' y2='73.70' style='stroke-width: 0.71; stroke: #C9D6E0;' />
+<line x1='14.17' y1='184.25' x2='861.73' y2='184.25' style='stroke-width: 0.71; stroke: #C9D6E0;' />
+<rect x='90.71' y='77.95' width='5.67' height='39.69' style='stroke-width: 0.75; stroke: none; fill: #0072B2;' />
+<text x='85.04' y='100.12' text-anchor='end' style='font-size: 6.50px; font-weight: bold;fill: #1F2F40; font-family: "Arial";' textLength='25.77px' lengthAdjust='spacingAndGlyphs'>Group A</text>
+<rect x='90.71' y='117.64' width='5.67' height='59.53' style='stroke-width: 0.75; stroke: none; fill: #E69F00;' />
+<text x='85.04' y='149.73' text-anchor='end' style='font-size: 6.50px; font-weight: bold;fill: #1F2F40; font-family: "Arial";' textLength='26.00px' lengthAdjust='spacingAndGlyphs'>Group B</text>
+<line x1='14.17' y1='117.64' x2='861.73' y2='117.64' style='stroke-width: 0.71; stroke: #C9D6E0;' />
+<line x1='234.33' y1='87.87' x2='439.37' y2='87.87' style='stroke-width: 1.13; stroke: #516679;' />
+<line x1='234.33' y1='107.72' x2='439.37' y2='107.72' style='stroke-width: 1.13; stroke: #516679;' />
+<line x1='234.33' y1='127.56' x2='439.37' y2='127.56' style='stroke-width: 1.13; stroke: #516679;' />
+<line x1='332.60' y1='147.40' x2='439.37' y2='147.40' style='stroke-width: 1.13; stroke: #516679;' />
+<line x1='332.60' y1='167.24' x2='439.37' y2='167.24' style='stroke-width: 1.13; stroke: #516679;' />
+<line x1='99.21' y1='120.12' x2='136.06' y2='120.12' style='stroke-width: 1.13; stroke: #516679;' />
+<line x1='136.06' y1='97.80' x2='234.33' y2='97.80' style='stroke-width: 1.13; stroke: #516679;' />
+<line x1='136.06' y1='142.44' x2='234.33' y2='142.44' style='stroke-width: 1.13; stroke: #516679;' />
+<line x1='234.33' y1='157.32' x2='332.60' y2='157.32' style='stroke-width: 1.13; stroke: #516679;' />
+<line x1='136.06' y1='97.80' x2='136.06' y2='142.44' style='stroke-width: 1.13; stroke: #516679;' />
+<line x1='234.33' y1='87.87' x2='234.33' y2='107.72' style='stroke-width: 1.13; stroke: #516679;' />
+<line x1='234.33' y1='127.56' x2='234.33' y2='157.32' style='stroke-width: 1.13; stroke: #516679;' />
+<line x1='332.60' y1='147.40' x2='332.60' y2='167.24' style='stroke-width: 1.13; stroke: #516679;' />
+<circle cx='239.43' cy='157.32' r='2.03' style='stroke-width: 0.83; stroke: none; fill: #E08214;' />
+<text x='245.10' y='155.80' style='font-size: 6.20px; font-weight: bold;fill: #E08214; font-family: "Arial";' textLength='38.16px' lengthAdjust='spacingAndGlyphs'>E01 · Ks 0.35</text>
+<text x='445.04' y='90.38' style='font-size: 7.00px; font-style: italic;fill: #1F2F40; font-family: "Arial";' textLength='56.52px' lengthAdjust='spacingAndGlyphs'>Example taxon A1</text>
+<text x='445.04' y='110.22' style='font-size: 7.00px; font-style: italic;fill: #1F2F40; font-family: "Arial";' textLength='56.52px' lengthAdjust='spacingAndGlyphs'>Example taxon A2</text>
+<text x='445.04' y='130.06' style='font-size: 7.00px; font-style: italic;fill: #1F2F40; font-family: "Arial";' textLength='56.78px' lengthAdjust='spacingAndGlyphs'>Example taxon B1</text>
+<text x='445.04' y='149.91' style='font-size: 7.00px; font-style: italic;fill: #1F2F40; font-family: "Arial";' textLength='56.78px' lengthAdjust='spacingAndGlyphs'>Example taxon B2</text>
+<text x='445.04' y='169.75' style='font-size: 7.00px; font-style: italic;fill: #1F2F40; font-family: "Arial";' textLength='56.78px' lengthAdjust='spacingAndGlyphs'>Example taxon B3</text>
+<text x='697.32' y='53.60' text-anchor='middle' style='font-size: 7.20px; font-weight: bold;fill: #1F2F40; font-family: "Arial";' textLength='77.09px' lengthAdjust='spacingAndGlyphs'>WGDI self-comparison</text>
+<rect x='600.94' y='83.68' width='184.25' height='8.39' style='stroke-width: 0.75; stroke: none; fill: #F4F8FA;' />
+<rect x='600.94' y='103.52' width='184.25' height='8.39' style='stroke-width: 0.75; stroke: none; fill: #FFFFFF;' />
+<rect x='600.94' y='123.36' width='184.25' height='8.39' style='stroke-width: 0.75; stroke: none; fill: #F4F8FA;' />
+<rect x='600.94' y='143.21' width='184.25' height='8.39' style='stroke-width: 0.75; stroke: none; fill: #FFFFFF;' />
+<rect x='600.94' y='163.05' width='184.25' height='8.39' style='stroke-width: 0.75; stroke: none; fill: #F4F8FA;' />
+<line x1='606.61' y1='87.87' x2='616.25' y2='87.87' style='stroke-width: 1.47; stroke: #3D7E8E;' />
+<line x1='606.61' y1='107.72' x2='625.89' y2='107.72' style='stroke-width: 1.47; stroke: #3D7E8E;' />
+<line x1='606.61' y1='127.56' x2='635.53' y2='127.56' style='stroke-width: 1.47; stroke: #3D7E8E;' />
+<line x1='606.61' y1='147.40' x2='645.17' y2='147.40' style='stroke-width: 1.47; stroke: #3D7E8E;' />
+<line x1='606.61' y1='167.24' x2='654.80' y2='167.24' style='stroke-width: 1.47; stroke: #3D7E8E;' />
+<text x='595.28' y='67.53' text-anchor='end' style='font-size: 6.50px; font-weight: bold;fill: #1F2F40; font-family: "Arial";' textLength='6.50px' lengthAdjust='spacingAndGlyphs'>ID</text>
+<text x='595.28' y='90.09' text-anchor='end' style='font-size: 6.20px; font-weight: bold;fill: #1F2F40; font-family: "Arial";' textLength='7.91px' lengthAdjust='spacingAndGlyphs'>A1</text>
+<text x='595.28' y='109.93' text-anchor='end' style='font-size: 6.20px; font-weight: bold;fill: #1F2F40; font-family: "Arial";' textLength='7.91px' lengthAdjust='spacingAndGlyphs'>A2</text>
+<text x='595.28' y='129.77' text-anchor='end' style='font-size: 6.20px; font-weight: bold;fill: #1F2F40; font-family: "Arial";' textLength='7.91px' lengthAdjust='spacingAndGlyphs'>B1</text>
+<text x='595.28' y='149.62' text-anchor='end' style='font-size: 6.20px; font-weight: bold;fill: #1F2F40; font-family: "Arial";' textLength='7.91px' lengthAdjust='spacingAndGlyphs'>B2</text>
+<text x='595.28' y='169.46' text-anchor='end' style='font-size: 6.20px; font-weight: bold;fill: #1F2F40; font-family: "Arial";' textLength='7.91px' lengthAdjust='spacingAndGlyphs'>B3</text>
+<text x='702.99' y='67.53' text-anchor='end' style='font-size: 6.50px; font-weight: bold;fill: #1F2F40; font-family: "Arial";' textLength='49.47px' lengthAdjust='spacingAndGlyphs'>Syntenic blocks</text>
+<text x='702.99' y='90.09' text-anchor='end' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='10.31px' lengthAdjust='spacingAndGlyphs'>350</text>
+<text x='702.99' y='109.93' text-anchor='end' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='10.31px' lengthAdjust='spacingAndGlyphs'>700</text>
+<text x='702.99' y='129.77' text-anchor='end' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='15.47px' lengthAdjust='spacingAndGlyphs'>1,050</text>
+<text x='702.99' y='149.62' text-anchor='end' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='15.47px' lengthAdjust='spacingAndGlyphs'>1,400</text>
+<text x='702.99' y='169.46' text-anchor='end' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='15.47px' lengthAdjust='spacingAndGlyphs'>1,750</text>
+<text x='771.02' y='67.53' text-anchor='end' style='font-size: 6.50px; font-weight: bold;fill: #1F2F40; font-family: "Arial";' textLength='47.66px' lengthAdjust='spacingAndGlyphs'>Syntenic genes</text>
+<text x='771.02' y='90.09' text-anchor='end' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='15.47px' lengthAdjust='spacingAndGlyphs'>1,700</text>
+<text x='771.02' y='109.93' text-anchor='end' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='15.47px' lengthAdjust='spacingAndGlyphs'>3,400</text>
+<text x='771.02' y='129.77' text-anchor='end' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='15.47px' lengthAdjust='spacingAndGlyphs'>5,100</text>
+<text x='771.02' y='149.62' text-anchor='end' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='15.47px' lengthAdjust='spacingAndGlyphs'>6,800</text>
+<text x='771.02' y='169.46' text-anchor='end' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='15.47px' lengthAdjust='spacingAndGlyphs'>8,500</text>
+<text x='819.21' y='67.53' text-anchor='middle' style='font-size: 6.50px; font-weight: bold;fill: #1F2F40; font-family: "Arial";' textLength='32.52px' lengthAdjust='spacingAndGlyphs'>Ploidy / 2n</text>
+<rect x='785.20' y='83.68' width='68.03' height='8.39' style='stroke-width: 0.75; stroke: none; fill: #A9D6C2;' />
+<rect x='785.20' y='103.52' width='68.03' height='8.39' style='stroke-width: 0.75; stroke: none; fill: #A9D6C2;' />
+<rect x='785.20' y='123.36' width='68.03' height='8.39' style='stroke-width: 0.75; stroke: none; fill: #A9D6C2;' />
+<rect x='785.20' y='143.21' width='68.03' height='8.39' style='stroke-width: 0.75; stroke: none; fill: #A9D6C2;' />
+<rect x='785.20' y='163.05' width='68.03' height='8.39' style='stroke-width: 0.75; stroke: none; fill: #A9D6C2;' />
+<text x='819.21' y='90.09' text-anchor='middle' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='6.53px' lengthAdjust='spacingAndGlyphs'>2x</text>
+<text x='819.21' y='109.93' text-anchor='middle' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='6.53px' lengthAdjust='spacingAndGlyphs'>2x</text>
+<text x='819.21' y='129.77' text-anchor='middle' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='6.53px' lengthAdjust='spacingAndGlyphs'>2x</text>
+<text x='819.21' y='149.62' text-anchor='middle' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='6.53px' lengthAdjust='spacingAndGlyphs'>2x</text>
+<text x='819.21' y='169.46' text-anchor='middle' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='6.53px' lengthAdjust='spacingAndGlyphs'>2x</text>
+<text x='14.17' y='200.75' style='font-size: 6.50px; font-weight: bold;fill: #1F2F40; font-family: "Arial";' textLength='45.50px' lengthAdjust='spacingAndGlyphs'>WGD evidence</text>
+<circle cx='96.38' cy='198.43' r='2.03' style='stroke-width: 0.83; stroke: none; fill: #E08214;' />
+<text x='104.88' y='200.64' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='36.61px' lengthAdjust='spacingAndGlyphs'>Synteny + Ks</text>
+<text x='14.17' y='217.76' style='font-size: 6.50px; font-weight: bold;fill: #1F2F40; font-family: "Arial";' textLength='32.52px' lengthAdjust='spacingAndGlyphs'>Ploidy / 2n</text>
+<rect x='90.71' y='211.75' width='11.34' height='7.37' style='stroke-width: 0.75; stroke: none; fill: #A9D6C2;' />
+<text x='104.88' y='217.65' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='55.34px' lengthAdjust='spacingAndGlyphs'>Reported ploidy / 2n</text>
+<line x1='14.17' y1='226.77' x2='861.73' y2='226.77' style='stroke-width: 0.71; stroke: #C9D6E0;' />
+<text x='14.17' y='240.32' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='154.12px' lengthAdjust='spacingAndGlyphs'>E01 Illustrative WGD | Ks 0.35 | Simulated example only</text>
+<line x1='14.17' y1='255.12' x2='861.73' y2='255.12' style='stroke-width: 0.71; stroke: #C9D6E0;' />
+<text x='14.17' y='268.67' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='86.62px' lengthAdjust='spacingAndGlyphs'>Branch lengths are schematic.  </text>
+<text x='14.17' y='280.01' style='font-size: 6.20px;fill: #1F2F40; font-family: "Arial";' textLength='214.16px' lengthAdjust='spacingAndGlyphs'>Syntenic genes count unique anchors.   —  unavailable.   *  literature cytotype.</text>
+</g>
+</g>
+</svg>
