@@ -68,12 +68,27 @@ review_literature <- function() {
     }
     sources[[label]] <- tree
   }
-  for (code in id) {
+  # Credit a paper only after its full reading and figure inventory pass.
+  invalid <- gaps$key[gaps$kind %in% c("reading","figure","tree")]
+  accepted <- setdiff(reviewed,sub("/.*","",invalid))
+  per_species <- lapply(id,function(code) {
     hits <- names(sources)[vapply(sources,function(z) code %in% z$tip.label,logical(1))]
     refs <- coverage$refs[coverage$id==code]
-    if (!length(hits) || length(refs)!=1 || !any(sub("/.*","",hits) %in% parts(refs)))
+    matched <- if (length(refs)==1) intersect(sub("/.*","",hits),parts(refs)) else character()
+    qualified <- intersect(matched,accepted)
+    if (!length(matched)) {
       flag("sampling",code,"Match ID to a cited nuclear tree")
-  }
+    } else if (!length(qualified)) {
+      flag("species-reading",code,"Finish at least one directly sampled paper")
+    }
+    data.frame(id=code, species=s$scientific_name[match(code,s$id)],
+               direct_papers=paste(matched,collapse=","),
+               fully_read=paste(qualified,collapse=","), count=length(qualified))
+  })
+  summary_table <- do.call(rbind,per_species)
+  write.table(summary_table,file.path(a[1],"species_reading.tsv"),sep="\t",
+              quote=FALSE,row.names=FALSE,fileEncoding="UTF-8")
+  message("Direct and fully reviewed: ",sum(summary_table$count>0),"/",length(id))
   project <- t
   project$tip.label <- id
   sources[["project"]] <- project
