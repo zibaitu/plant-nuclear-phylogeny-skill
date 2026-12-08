@@ -163,7 +163,14 @@ audit = function() {
   stopifnot(!length(u))
 }
 draft = "--draft" %in% a
-if (!draft && !("--example" %in% a && a[2]=="Demo")) audit()
+if (!draft && !("--example" %in% a && a[2]=="Demo")) {
+  script_path <- sub("^--file=", "", grep("^--file=",commandArgs(),value=TRUE)[1])
+  source(file.path(dirname(normalizePath(script_path)), "review.R"),encoding="UTF-8")
+  ready <- review_literature()
+  if (!ready) stop("Complete audit_gaps.tsv before publication or use --draft")
+  audit()
+  if ("--audit-only" %in% a) quit(save="no")
+}
 if (draft) a[2] = paste0(a[2],"_DRAFT")
 out=file.path(a[1],paste0(a[2],"_",a[3]))
 cairo_pdf(paste0(out,".pdf"),width=W/25.4,height=H/25.4,pointsize=12);draw()

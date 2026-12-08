@@ -1,0 +1,113 @@
+# Called after plot.R has validated the input tree and computed descendants.
+review_literature <- function() {
+  gaps <- data.frame(kind=character(), key=character(), task=character())
+  flag <- function(kind, key, task) {
+    gaps <<- rbind(gaps, data.frame(kind=kind, key=key, task=task))
+  }
+  table_for <- function(name, fields) {
+    path <- file.path(a[1], name)
+    if (!file.exists(path)) {
+      writeLines(paste(fields, collapse="\t"), path, useBytes=TRUE)
+    }
+    data <- readtab(name)
+    if (!all(fields %in% names(data))) stop(name, " missing: ", paste(setdiff(fields,names(data)),collapse=", "))
+    for (field in fields) data[[field]] <- trimws(data[[field]])
+    data
+  }
+  parts <- function(value) trimws(strsplit(value, ",", fixed=TRUE)[[1]])
+  key_of <- function(ids) paste(sort(ids), collapse=",")
+  complete <- function(row) nrow(row)>0 && all(nzchar(as.matrix(row)))
+  papers <- readtab("papers.tsv")
+  coverage <- readtab("coverage.tsv")
+  reading <- table_for("reading.tsv", c("paper","source","methods","results","limitations","figures","supplement","decision"))
+  figures <- table_for("figures.tsv", c("paper","figure","location","basis","action","reason","newick"))
+  searches <- table_for("searches.tsv", c("key","round","database","date","query","result"))
+  reviews <- table_for("nodes.tsv", c("key","reason","refs","decision"))
+  resolutions <- table_for("conflicts.tsv", c("key","reason","refs","decision"))
+  reviewed <- papers$id[papers$status=="reviewed"]
+  for (paper in papers$id[papers$status=="pending"]) flag("paper",paper,"Retrieve or document replacement")
+  for (code in coverage$id[coverage$status!="direct"]) flag("coverage",code,"Verify direct nuclear sampling")
+  for (paper in reviewed) {
+    row <- reading[reading$paper==paper,,drop=FALSE]
+    if (nrow(row)!=1 || !complete(row) || row$decision!="done" || row$supplement=="pending") {
+      flag("reading",paper,"Review methods, results, limitations and supplements")
+      next
+    }
+    expected <- if (row$figures=="none") character() else parts(row$figures)
+    recorded <- figures$figure[figures$paper==paper]
+    if (!setequal(expected,recorded) || anyDuplicated(recorded))
+      flag("figure",paper,"Reconcile figure inventory with reading record")
+  }
+  clades <- function(tree) {
+    children <- split(tree$edge[,2],tree$edge[,1])
+    leaves <- function(i) {
+      if (i<=length(tree$tip.label)) return(tree$tip.label[i])
+      unlist(lapply(children[[as.character(i)]], leaves),use.names=FALSE)
+    }
+    lapply(as.integer(names(children)),leaves)
+  }
+  sources <- list()
+  for (j in seq_len(nrow(figures))) {
+    row <- figures[j,]
+    label <- paste(row$paper,row$figure,sep="/")
+    if (!complete(row[,1:6]) || !row$action %in% c("tree","exclude","event") || !row$paper %in% papers$id) {
+      flag("figure",label,"Check figure and record decision")
+      next
+    }
+    if (row$action=="exclude") next
+    if (row$basis!="nuclear" || !row$paper %in% reviewed) {
+      flag("figure",label,"Require reviewed nuclear source")
+      next
+    }
+    if (row$action=="event") next
+    tree <- tryCatch(read.tree(text=row$newick),error=function(e) NULL)
+    if (!inherits(tree,"phylo") || anyDuplicated(tree$tip.label) ||
+        !all(tree$tip.label %in% id) || length(tree$tip.label)<2) {
+      flag("tree",label,"Provide rooted source subtree using project IDs")
+      next
+    }
+    sources[[label]] <- tree
+  }
+  for (code in id) {
+    hits <- names(sources)[vapply(sources,function(z) code %in% z$tip.label,logical(1))]
+    refs <- coverage$refs[coverage$id==code]
+    if (!length(hits) || length(refs)!=1 || !any(sub("/.*","",hits) %in% parts(refs)))
+      flag("sampling",code,"Match ID to a cited nuclear tree")
+  }
+  project <- t
+  project$tip.label <- id
+  sources[["project"]] <- project
+  splits <- lapply(sources,clades)
+  for (pair in if(length(sources)>1) combn(names(sources),2,simplify=FALSE) else list()) {
+    shared <- intersect(sources[[pair[1]]]$tip.label,sources[[pair[2]]]$tip.label)
+    if (length(shared)<3) next
+    for (first in splits[[pair[1]]]) for (second in splits[[pair[2]]]) {
+      one <- intersect(first,shared)
+      two <- intersect(second,shared)
+      if (!length(intersect(one,two)) || !length(setdiff(one,two)) || !length(setdiff(two,one))) next
+      key <- paste(pair[1],key_of(one),pair[2],key_of(two),sep=":")
+      resolution <- resolutions[resolutions$key==key,,drop=FALSE]
+      if (!complete(resolution) || !all(resolution$decision %in% c("retain","collapse")))
+        flag("conflict",key,"Compare support, sampling and methods")
+    }
+  }
+  for (target in c("order","family","genus","synonyms","citations","cited_by",id)) {
+    rows <- searches[searches$key==target,,drop=FALSE]
+    if (!complete(rows)) flag("search",target,"Record search source, date, query and result")
+  }
+  for (node in root:length(parid)) {
+    if (length(kids(node))<=2 && !node %in% u) next
+    key <- key_of(id[desc(node)])
+    rows <- searches[searches$key==key,,drop=FALSE]
+    if (!complete(rows) || length(unique(rows$database))<2 || any(rows$result=="new"))
+      flag("node-search",key,"Run targeted searches in two sources and follow new leads")
+    row <- reviews[reviews$key==key,,drop=FALSE]
+    if (!complete(row) || !all(row$decision %in% c("polytomy","tentative")))
+      flag("node",key,"Record unresolved relationship, references and decision")
+    if (node %in% u) flag("tentative",key,"Resolve placement or retain draft")
+  }
+  gaps <- unique(gaps)
+  write.table(gaps,file.path(a[1],"audit_gaps.tsv"),sep="\t",quote=FALSE,row.names=FALSE,fileEncoding="UTF-8")
+  message("Literature audit: ",nrow(gaps)," open checks. See audit_gaps.tsv")
+  nrow(gaps)==0
+}

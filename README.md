@@ -2,7 +2,7 @@
 
 面向植物比较基因组学的 Codex Skill。按目整理核基因文献，记录分支依据，将已审核的系统树、全基因组加倍事件与 WGDI 自比统计绘制在一张图中。
 
-当前版本 **2.1.0**
+当前版本 **3.0.0**
 
 ~~~text
 核对物种和外群
@@ -17,7 +17,15 @@
 
 图中物种、数值和事件均为模拟数据。[查看 PDF](pipeline/examples/Demo/Demo_project.pdf)
 
-## 2.1.0 的新增能力
+## 3.0.0 的新增能力
+
+逐页索引、逐图登记、检索追踪、节点复查和共同取样的有根树冲突检测。按 [V3 审核步骤](SKILL.md#v3-逐篇阅读和拓扑复核) 先运行以下命令。首次检查会生成缺失的登记表和待办清单。人工或 AI 负责实际阅读和检索。
+
+~~~bash
+python pipeline/index_papers.py results results/pdf
+Rscript --vanilla pipeline/plot.R results Rosales project --audit-only
+~~~
+
 
 支持项目版和文献扩展版。树宽、图高随取样调整，短 Ks 标签在空间足够时显示于枝上。图例统一显示四种 WGD 证据和两种分支状态符号，项目版另显示六种倍性或起源色块。
 

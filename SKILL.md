@@ -3,7 +3,7 @@ name: plant-nuclear-phylogeny
 description: 按团队统一版式为不同植物目检索核基因文献、综合系统发育关系、标注多倍化证据并绘制 WGDI 项目树或文献扩展树，输出 SVG 和 PDF。适用于按目建树、复核多叉关系和统一制图。
 ---
 
-# 团队核基因综合树 v2.1
+# 团队核基因综合树 v3.0
 
 用户给出目名和项目根目录后按以下顺序工作。默认 project，要求纳入论文额外物种时用 expanded。只需重画时沿用已审核输入。示例仅供格式与测试，禁止将其关系或数值套给新目。
 
@@ -49,3 +49,11 @@ description: 按团队统一版式为不同植物目检索核基因文献、综�
 
 ## 替代检索与逐项裁决
 全文受限、缺原图或取样不全时，先以 DOI、标题查合法开放副本，再用学名、异名、同一分支或同一事件检索独立核基因研究。优先近五年并追溯原始引文。逐篇阅读方法、结果、树图和图注，核验实际取样，记录冲突。对每项待核问题在 replacements.tsv 写 original、question、refs、outcome、reason。refs 填经审核的替代文献ID，逗号分隔。full 仅用于问题已由替代证据完整回答且原文不再承担其他结论的情形，原论文状态写 replaced。partial 或 missing 保留 pending。单标记属内树不直接证明跨属位置。替代不能转移原论文的支持率或Ks。每轮重新检查未解项，报告替代依据与剩余缺口。
+
+## V3 逐篇阅读和拓扑复核
+1. 在已有基础三表及审核表的项目运行 python pipeline/index_papers.py 结果目录 PDF目录。page_index.tsv 按页列出字符、图号和关键词。逐页核读原文和图注，低文本页渲染核查。索引仅用于导航。
+2. 运行 Rscript pipeline/plot.R 结果目录 目名 project --audit-only。首轮会创建缺少的五张表头，读取 audit_gaps.tsv，依次处理每项。原资料只读。证据表用UTF-8制表符，已有同名文件先核对列名。
+3. reading.tsv 每篇一行，填写原文位置、方法、结果、限制、相关图编号清单（逗号分隔或 none）、补充材料核查情况和结论。仅完成精读后标 done。figures.tsv 每图一行，核证据填 nuclear，用途 tree、event 或 exclude，说明位置及理由。逐图核对正文和补充树；tree 必须写根方向核实、剪到项目实际取样的 Newick，仅用项目 ID，保留多叉，禁止填入原文未采样物种。
+4. searches.tsv 记录轮次、真实数据库、日期、检索式与结果，key 包括 order、family、genus、synonyms、citations、cited_by、各物种ID及每个未决节点的后代集合。遇新线索标 new，追读并记录结论后更新为具体处理结果。按缺口循环检索直至新证据处理完或明确记录无法取得的材料。不得虚构查询或自动填已读。
+5. nodes.tsv 按缺口表复制节点key，记录原因、文献、polytomy 或 tentative。逐对比较核树和综合树在共同取样中的不兼容有根分支，conflicts.tsv 复制冲突key并写理由、引用和 retain 或 collapse。共同物种不足三个时另行人工复核。无冲突不等于存在直接支持。事件仍按原规则审核。
+6. 重跑 --audit-only，逐项消除缺口后才执行正式绘图。--draft 只用于复核。程序检查记录与树形，阅读、图像判读、文献检索、支持度解释均由执行者完成。
