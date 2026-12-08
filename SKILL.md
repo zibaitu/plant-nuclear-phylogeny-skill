@@ -3,7 +3,7 @@ name: plant-nuclear-phylogeny
 description: 按团队统一版式为不同植物目检索核基因文献、综合系统发育关系、标注多倍化证据并绘制 WGDI 项目树或文献扩展树，输出 SVG 和 PDF。适用于按目建树、复核多叉关系和统一制图。
 ---
 
-# 团队核基因综合树 v2.0
+# 团队核基因综合树 v2.1
 
 用户给出目名和项目根目录后按以下顺序工作。默认 project，要求纳入论文额外物种时用 expanded。只需重画时沿用已审核输入。示例仅供格式与测试，禁止将其关系或数值套给新目。
 
@@ -43,3 +43,6 @@ description: 按团队统一版式为不同植物目检索核基因文献、综�
 
 ## 正式绘图检查
 运行前准备 UTF-8 TSV。papers.tsv 列 id、source、status、notes，状态 reviewed、excluded 或 pending。coverage.tsv 列 id、status、refs、search，直接核图写 direct，缺项写 pending。evidence.tsv 列 key、refs、figure、decision，每个内部节点的 key 为 R 默认 sort 排序的后代 ID 用英文逗号连接，每个事件单列事件编号。refs 为已审核论文编号，多个用英文逗号。所有缺口如实登记。绘图入口会检查记录完整性，科学判断仍需逐篇复核。正式检查失败时先补检，仍缺证时使用 --draft，验收程序的目名加 _DRAFT。Demo 演示追加 --example。已有旧版三表需补齐审查表才能正式出图。
+
+## 替代检索与逐项裁决
+全文受限、缺原图或取样不全时，先以 DOI、标题查合法开放副本，再用学名、异名、同一分支或同一事件检索独立核基因研究。优先近五年并追溯原始引文。逐篇阅读方法、结果、树图和图注，核验实际取样，记录冲突。对每项待核问题在 replacements.tsv 写 original、question、refs、outcome、reason。refs 填经审核的替代文献ID，逗号分隔。full 仅用于问题已由替代证据完整回答且原文不再承担其他结论的情形，原论文状态写 replaced。partial 或 missing 保留 pending。单标记属内树不直接证明跨属位置。替代不能转移原论文的支持率或Ks。每轮重新检查未解项，报告替代依据与剩余缺口。

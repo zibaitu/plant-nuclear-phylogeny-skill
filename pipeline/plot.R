@@ -132,9 +132,23 @@ audit = function() {
   papers = readtab("papers.tsv")
   coverage = readtab("coverage.tsv")
   evidence = readtab("evidence.tsv")
+  replaced = papers$id[papers$status=="replaced"]
+  if (length(replaced)) {
+    alternatives = readtab("replacements.tsv")
+    required = c("original","question","refs","outcome","reason")
+    stopifnot(all(required %in% names(alternatives)),all(replaced %in% alternatives$original))
+    resolved = alternatives[alternatives$original %in% replaced,required,drop=FALSE]
+    stopifnot(all(resolved$outcome=="full"), all(nzchar(trimws(as.matrix(resolved)))))
+    for (refs in resolved$refs) {
+      sources = trimws(strsplit(refs,",")[[1]])
+      stopifnot(length(sources)>0, all(sources %in% papers$id[papers$status=="reviewed"]))
+    }
+  }
+  if (any(papers$status=="pending")) message("Pending papers: ",paste(papers$id[papers$status=="pending"],collapse=", "))
+  if (any(coverage$status!="direct")) message("Missing direct evidence: ",paste(coverage$id[coverage$status!="direct"],collapse=", "))
   stopifnot(all(c("id","status","source","notes") %in% names(papers)),
             nrow(papers)>0, !anyDuplicated(papers$id),
-            all(papers$status %in% c("reviewed","excluded")),
+            all(papers$status %in% c("reviewed","excluded","replaced")),
             all(nzchar(papers$notes)), all(nzchar(papers$source)),
             all(c("id","status","refs","search") %in% names(coverage)),
             setequal(coverage$id,id), !anyDuplicated(coverage$id),
