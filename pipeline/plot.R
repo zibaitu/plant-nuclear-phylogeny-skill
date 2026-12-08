@@ -48,7 +48,7 @@ for(i in root:length(parid))y[i]=mean(range(y[desc(i)]))
 for(i in order(d,decreasing=TRUE))if(i>n)y[i]=mean(range(y[kids(i)]))
 bottom=max(y)+6
 lines=unlist(lapply(seq_len(k),function(i)strwrap(paste(e$event_id[i],e$event[i],if(nzchar(e$literature_ks[i]))paste(" | Ks",e$literature_ks[i])," | ",e$reference[i]),width=floor(W/1.6))))
-H=bottom+36-6*(!proj)-6*(k==0)+4*length(lines)
+H=bottom+42-6*(!proj)+4*length(lines)
 ink="#1F2F40";rule="#C9D6E0"
 if(.Platform$OS.type=="windows")windowsFonts(Arial=windowsFont("Arial"))
 draw=function(){
@@ -74,7 +74,7 @@ draw=function(){
  if(length(kids(i))>2)points(x[i],y[i],pch=21,bg="white",col="#516679",cex=.65)
  }
  if(length(u))points(x[u],y[u],pch=5,col="#98652E",cex=.8)
- mark=function(xx,yy,j)points(xx,yy,pch=c(8,18,16,15)[j],cex=.75,lwd=1.1,col=ec[j])
+ mark=function(xx,yy,j)points(xx,yy,pch=c(8,18,16,0)[j],cex=.75,lwd=1.1,col=ec[j])
  for(i in seq_len(k)){
  h=b[i];xx=left[h]+1.8
  lab=e$event_id[i]
@@ -108,13 +108,22 @@ draw=function(){
  tx(xx+3,yy,labels[j])
  }}
  yy=bottom+5
- if(k){legendrow(yy,"WGD evidence",sort(unique(typ)),ev,TRUE);yy=yy+6}
- if(proj){legendrow(yy,"Ploidy / 2n",sort(unique(pc)),pl,FALSE);yy=yy+6}
+ legendrow(yy,"WGD evidence",seq_along(ev),ev,TRUE);yy=yy+6
+ if(proj){legendrow(yy,"Ploidy / origin",seq_along(pl),pl,FALSE);yy=yy+6}
  ln(yy-2)
- if(length(lines))tx(5,yy+2+4*(seq_along(lines)-1),lines)
+ if(length(lines)){
+  event_lines=yy+2+4*(seq_along(lines)-1)
+  starts=grep("^E[0-9]+ ",lines)
+  if(length(starts)==k)for(i in seq_len(k))mark(6,event_lines[starts[i]],typ[i])
+  tx(9,event_lines,lines)
+ }
  yy=yy+4*length(lines)+4;ln(yy)
- tx(5,yy+4,paste("Branch lengths are schematic.",if(any(table(parid)>2))"Open circles indicate unresolved nodes.",if(length(u))"Open diamonds indicate provisional splits."))
- if(proj)tx(5,yy+8,"Syntenic genes count unique anchors.   —  unavailable.   *  literature cytotype.")
+ points(6,yy+3,pch=21,bg="white",col="#516679",cex=.65)
+ tx(9,yy+3,"Unresolved split")
+ points(47,yy+3,pch=5,col="#98652E",cex=.8)
+ tx(50,yy+3,"Provisional split")
+ tx(5,yy+8,"Branch lengths are schematic.")
+ if(proj)tx(5,yy+12,"Syntenic genes count unique anchors.   —  unavailable.   *  literature cytotype.")
  dev.off()
 }
 stopifnot(grepl("^[A-Za-z][A-Za-z0-9_-]*$",a[2]))
