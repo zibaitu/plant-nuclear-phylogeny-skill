@@ -5,7 +5,7 @@ readtab=function(f) read.delim(file.path(a[1],f),colClasses="character",quote=""
 s=readtab("species.tsv"); e=readtab("events.tsv")
 t=read.tree(file.path(a[1],"tree.nwk"))
 id=sub("_.*","",t$tip.label); n=length(id); k=nrow(e)
-stopifnot(n>=2,!anyDuplicated(id),!anyDuplicated(s$id),setequal(id,s$id),!anyDuplicated(e$event_id),all(nzchar(e$reference)),all(nzchar(s$group)),all(nzchar(s$scientific_name)))
+stopifnot(n>=2,!anyDuplicated(id),!anyDuplicated(s$id),setequal(id,s$id),!anyDuplicated(e$event_id),all(nzchar(s$group)),all(nzchar(s$scientific_name)))
 s=s[match(id,s$id),]
 for(v in c(s$syntenic_blocks,s$syntenic_genes))stopifnot(grepl("^([0-9]+|—)$",v))
 parid=integer(n+t$Nnode);parid[t$edge[,2]]=t$edge[,1]
@@ -20,7 +20,8 @@ anchor=function(v){
  if(!setequal(desc(b),m))stop("Non-clade: ",v)
  b
 }
-b=vapply(e$descendant_ids,anchor,numeric(1));stopifnot(!anyDuplicated(b))
+b=vapply(e$descendant_ids,function(v) tryCatch(anchor(v),error=function(err) NA_real_),numeric(1))
+b[duplicated(b) | duplicated(b,fromLast=TRUE)] <- NA_real_
 tent=file.path(a[1],"tentative.txt")
 u=if(file.exists(tent))sapply(readLines(tent),anchor) else integer()
 ev=c("Nuclear tree + Ks","Nuclear-tree evidence","Synteny + Ks","Comparative genomics")
@@ -28,8 +29,81 @@ ec=c("#8B315F","#3D5695","#E08214","#1E7269")
 typ=match(e$evidence,ev)
 for(i in which(is.na(typ))){
  h=tolower(e$evidence[i])
- typ[i]=if(grepl("nuclear gene",h))if(grepl("ks",h))1 else 2 else if(grepl("synteny",h))if(grepl("ks",h))3 else 4 else stop(h)
+ typ[i]=if(grepl("nuclear gene",h))if(grepl("ks",h))1 else 2 else if(grepl("synteny",h))if(grepl("ks",h))3 else 4 else NA_integer_
 }
+stopifnot(grepl("^[A-Za-z][A-Za-z0-9_-]*$",a[2]))
+# Only audited inputs can use the publication filename.
+audit = function(deferred_events=character(),deferred_papers=character()) {
+  papers = readtab("papers.tsv")
+  coverage = readtab("coverage.tsv")
+  evidence = readtab("evidence.tsv")
+  papers = papers[!papers$id %in% deferred_papers,,drop=FALSE]
+  evidence = evidence[!evidence$key %in% deferred_events,,drop=FALSE]
+  replaced = papers$id[papers$status=="replaced"]
+  if (length(replaced)) {
+    alternatives = readtab("replacements.tsv")
+    required = c("original","question","refs","outcome","reason")
+    stopifnot(all(required %in% names(alternatives)),all(replaced %in% alternatives$original))
+    resolved = alternatives[alternatives$original %in% replaced,required,drop=FALSE]
+    stopifnot(all(resolved$outcome=="full"), all(nzchar(trimws(as.matrix(resolved)))))
+    for (refs in resolved$refs) {
+      sources = trimws(strsplit(refs,",")[[1]])
+      stopifnot(length(sources)>0, all(sources %in% papers$id[papers$status=="reviewed"]))
+    }
+  }
+  if (any(papers$status=="pending")) message("Pending papers: ",paste(papers$id[papers$status=="pending"],collapse=", "))
+  if (any(coverage$status!="direct")) message("Missing direct evidence: ",paste(coverage$id[coverage$status!="direct"],collapse=", "))
+  stopifnot(all(c("id","status","source","notes") %in% names(papers)),
+            nrow(papers)>0, !anyDuplicated(papers$id),
+            all(papers$status %in% c("reviewed","excluded","replaced")),
+            all(nzchar(papers$notes)), all(nzchar(papers$source)),
+            all(c("id","status","refs","search") %in% names(coverage)),
+            setequal(coverage$id,id), !anyDuplicated(coverage$id),
+            all(coverage$status=="direct"), all(nzchar(coverage$search)),
+            all(c("key","refs","figure","decision") %in% names(evidence)),
+            all(nzchar(evidence$figure)), all(nzchar(evidence$decision)))
+  keys = vapply(root:length(parid), function(i) paste(sort(id[desc(i)]),collapse=","), character(1))
+  stopifnot(all(c(keys,setdiff(e$event_id,deferred_events)) %in% evidence$key))
+  for (ref in c(coverage$refs,evidence$refs)) {
+    stopifnot(nzchar(ref),all(trimws(strsplit(ref,",")[[1]]) %in% papers$id[papers$status=="reviewed"]))
+  }
+  stopifnot(!length(u))
+}
+draft = "--draft" %in% a
+audit_only <- "--audit-only" %in% a
+if (draft && audit_only) stop("Audit-only cannot render a draft")
+demo <- "--example" %in% a && a[2]=="Demo" && !audit_only
+split_output <- FALSE
+if (!demo) {
+  script_path <- sub("^--file=", "", grep("^--file=",commandArgs(),value=TRUE)[1])
+  source(file.path(dirname(normalizePath(script_path)), "review.R"),encoding="UTF-8")
+  mode_file <- file.path(a[1],"audit_mode.txt")
+  mode_arg <- grep("^--audit-mode=",a,value=TRUE)
+  mode <- if (length(mode_arg)) sub("^--audit-mode=","",mode_arg) else
+    if (file.exists(mode_file)) trimws(readLines(mode_file,encoding="UTF-8")) else character()
+  stopifnot(length(mode)<=1L, all(mode %in% c("joint","split")))
+  result <- review_literature()
+  if (result$tree_ready)
+    audit(result$pending,result$deferred_papers)
+  if (length(mode_arg)) writeLines(mode,mode_file)
+  if (!result$full_ready && !(draft && "--preview-only" %in% a)) {
+    if (!result$tree_ready)
+      stop("Tree audit blocked. See work_queue.tsv.")
+    if (!length(mode) && length(result$pending))
+      stop("AUDIT_MODE_REQUIRED. Tree passed. Await user choice: --audit-mode=joint or --audit-mode=split. See event_audit.tsv.")
+    if (!identical(mode,"split") || !length(result$pending))
+      stop("Joint audit pending. See event_audit.tsv and work_queue.tsv.")
+    keep <- !e$event_id %in% result$pending
+    e <- e[keep,,drop=FALSE]
+    b <- b[keep]
+    typ <- typ[keep]
+    k <- nrow(e)
+    split_output <- TRUE
+    message("Tree audit passed. Rendering verified events. Pending: ",paste(result$pending,collapse=", "))
+  }
+  if (audit_only) quit(save="no")
+}
+stopifnot(!anyNA(b), !anyNA(typ), all(nzchar(e$reference)))
 p=s$ploidy_display
 pc=ifelse(p=="—",6,ifelse(grepl("ALLO",p),1,ifelse(grepl("Variable|/",p),3,ifelse(grepl("Hybrid",p),4,ifelse(grepl("Meso",p),5,2)))))
 fills=c("#A9CCEE","#A9D6C2","#F3CF9A","#E8B9D2","#D4C4E8","#F1F4F6")
@@ -39,8 +113,23 @@ depth=function(i)if(i==root)0 else 1+depth(parid[i])
 d=sapply(seq_along(parid),depth)
 step=max(12,if(n<15)104/max(d) else 94/max(d)); gw=max(34,max(nchar(s$group))*1.9)
 x=gw+14+d*step;x[1:n]=max(x)+3
-nm=max(x)+2;tab=nm+max(43,max(nchar(s$scientific_name))*1.75)
-proj=a[3]=="project"; W=max(245,tab+if(proj)109 else 6)
+nm=max(x)+2
+proj=a[3]=="project"
+tab=nm+max(43,max(nchar(s$scientific_name))*1.75)
+if (proj) {
+  measure_label_widths <- function() {
+    path <- tempfile(fileext=".svg")
+    svglite::svglite(path, pointsize=12)
+    on.exit({ dev.off(); unlink(path) })
+    par(family="Arial")
+    name_width <- strwidth(s$scientific_name, units="inches", cex=7/12, font=3)*25.4
+    id_width <- strwidth(id, units="inches", cex=6.2/12, font=2)*25.4
+    max(name_width+id_width)
+  }
+  # The IDs are right-aligned at tab+10. Keep at least 4 mm clear in every row.
+  tab=nm+measure_label_widths()+4-10
+}
+W=max(245,tab+if(proj)109 else 6)
 dy=if(n<15)7 else 3.8
 y=31+(0:(n-1))*dy
 for(i in root:length(parid))y[i]=mean(range(y[desc(i)]))
@@ -126,53 +215,9 @@ draw=function(){
  if(proj)tx(5,yy+12,"Syntenic genes count unique anchors.   —  unavailable.   *  literature cytotype.")
  dev.off()
 }
-stopifnot(grepl("^[A-Za-z][A-Za-z0-9_-]*$",a[2]))
-# Only audited inputs can use the publication filename.
-audit = function() {
-  papers = readtab("papers.tsv")
-  coverage = readtab("coverage.tsv")
-  evidence = readtab("evidence.tsv")
-  replaced = papers$id[papers$status=="replaced"]
-  if (length(replaced)) {
-    alternatives = readtab("replacements.tsv")
-    required = c("original","question","refs","outcome","reason")
-    stopifnot(all(required %in% names(alternatives)),all(replaced %in% alternatives$original))
-    resolved = alternatives[alternatives$original %in% replaced,required,drop=FALSE]
-    stopifnot(all(resolved$outcome=="full"), all(nzchar(trimws(as.matrix(resolved)))))
-    for (refs in resolved$refs) {
-      sources = trimws(strsplit(refs,",")[[1]])
-      stopifnot(length(sources)>0, all(sources %in% papers$id[papers$status=="reviewed"]))
-    }
-  }
-  if (any(papers$status=="pending")) message("Pending papers: ",paste(papers$id[papers$status=="pending"],collapse=", "))
-  if (any(coverage$status!="direct")) message("Missing direct evidence: ",paste(coverage$id[coverage$status!="direct"],collapse=", "))
-  stopifnot(all(c("id","status","source","notes") %in% names(papers)),
-            nrow(papers)>0, !anyDuplicated(papers$id),
-            all(papers$status %in% c("reviewed","excluded","replaced")),
-            all(nzchar(papers$notes)), all(nzchar(papers$source)),
-            all(c("id","status","refs","search") %in% names(coverage)),
-            setequal(coverage$id,id), !anyDuplicated(coverage$id),
-            all(coverage$status=="direct"), all(nzchar(coverage$search)),
-            all(c("key","refs","figure","decision") %in% names(evidence)),
-            all(nzchar(evidence$figure)), all(nzchar(evidence$decision)))
-  keys = vapply(root:length(parid), function(i) paste(sort(id[desc(i)]),collapse=","), character(1))
-  stopifnot(all(c(keys,e$event_id) %in% evidence$key))
-  for (ref in c(coverage$refs,evidence$refs)) {
-    stopifnot(nzchar(ref),all(trimws(strsplit(ref,",")[[1]]) %in% papers$id[papers$status=="reviewed"]))
-  }
-  stopifnot(!length(u))
-}
-draft = "--draft" %in% a
-if (!draft && !("--example" %in% a && a[2]=="Demo")) {
-  script_path <- sub("^--file=", "", grep("^--file=",commandArgs(),value=TRUE)[1])
-  source(file.path(dirname(normalizePath(script_path)), "review.R"),encoding="UTF-8")
-  ready <- review_literature()
-  if (!ready) stop("Complete audit_gaps.tsv before publication or use --draft")
-  audit()
-  if ("--audit-only" %in% a) quit(save="no")
-}
-if (draft) a[2] = paste0(a[2],"_DRAFT")
-out=file.path(a[1],paste0(a[2],"_",a[3]))
+output_order <- if (draft) paste0(a[2],"_DRAFT") else
+  if (split_output) paste0(a[2],"_CONFIRMED_EVENTS") else a[2]
+out=file.path(a[1],paste0(output_order,"_",a[3]))
 cairo_pdf(paste0(out,".pdf"),width=W/25.4,height=H/25.4,pointsize=12);draw()
 svglite::svglite(paste0(out,".svg"),width=W/25.4,height=H/25.4,pointsize=12);draw()
 cat(n,k,"tips/events\n")

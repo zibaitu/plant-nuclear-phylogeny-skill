@@ -16,7 +16,11 @@ for r in s:
  line=[e.text for e in texts if abs(float(e.get("y"))-float(match[0].get("y")))<0.8]
  if sys.argv[3]=="project":
   assert [v.replace(",","") for v in line[line.index(name)+1:]]==[r[key] for key in ("id","syntenic_blocks","syntenic_genes","ploidy_display")],line
+pending=set()
+if sys.argv[2].endswith("_CONFIRMED_EVENTS"):
+ pending={r["event_id"] for r in rows("event_audit.tsv") if r["status"]=="pending"}
 for r in rows("events.tsv"):
- assert sum((e.text or "").split(" ·")[0]==r["event_id"] for e in texts)==1
+ labels=sum((e.text or "").split(" ·")[0]==r["event_id"] for e in texts)
+ assert labels==(0 if r["event_id"] in pending else 1),r["event_id"]
 assert ("WGDI self-comparison" in page.get_text())==(sys.argv[3]=="project")
 print(base,"OK",len(s))

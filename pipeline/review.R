@@ -121,8 +121,52 @@ review_literature <- function() {
       flag("node",key,"Record unresolved relationship, references and decision")
     if (node %in% u) flag("tentative",key,"Resolve placement or retain draft")
   }
+  for (target in unique(searches$key[tolower(searches$result)=="new"]))
+    flag("search",target,"Follow new lead and record disposition")
+  evidence <- readtab("evidence.tsv")
+  event_evidence <- evidence[evidence$key %in% e$event_id,,drop=FALSE]
+  refs_used <- function(refs) unique(unlist(lapply(refs,parts)))
+  tree_refs <- c(coverage$refs, evidence$refs[!evidence$key %in% e$event_id],
+                 figures$paper[figures$action=="tree"], reviews$refs, resolutions$refs)
+  if (any(papers$status=="replaced") && file.exists(file.path(a[1],"replacements.tsv"))) {
+    replacements <- readtab("replacements.tsv")
+    tree_refs <- c(tree_refs,replacements$refs[replacements$original %in% papers$id[papers$status=="replaced"]])
+  }
+  event_only <- setdiff(refs_used(event_evidence$refs), refs_used(tree_refs))
+  for (i in seq_len(nrow(e))) {
+    event <- e$event_id[i]
+    ev_row <- event_evidence[event_evidence$key==event,,drop=FALSE]
+    if (is.na(b[i])) {
+      flag("event",event,"Verify the event maps to one unique clade branch")
+    }
+    if (is.na(typ[i]) || !nzchar(trimws(e$reference[i]))) {
+      flag("event",event,"Record event evidence category and publication reference")
+    }
+    refs <- refs_used(ev_row$refs)
+    if (nrow(ev_row)!=1L || !complete(ev_row) || !length(refs) || !all(refs %in% accepted))
+      flag("event",event,"Verify event scope, source figures, Ks and synteny against fully read papers")
+  }
   gaps <- unique(gaps)
+  paper_gap <- gaps$kind %in% c("paper","reading","figure")
+  event_gap <- gaps$kind=="event" | (paper_gap & sub("/.*","",gaps$key) %in% event_only)
+  gaps$scope <- ifelse(event_gap,"event","tree")
+  pending <- unique(gaps$key[gaps$kind=="event"])
+  event_audit <- e[c("event_id","event","reference")]
+  event_audit$status <- ifelse(event_audit$event_id %in% pending,"pending","passed")
+  event_audit$reason <- vapply(event_audit$event_id,function(event) {
+    refs <- refs_used(event_evidence$refs[event_evidence$key==event])
+    gaps_for_event <- (gaps$kind=="event" & gaps$key==event) |
+                      (paper_gap & sub("/.*","",gaps$key) %in% refs)
+    paste(unique(paste(gaps$key[gaps_for_event],gaps$task[gaps_for_event],sep=": ")),collapse=" | ")
+  },character(1))
+  write.table(event_audit,file.path(a[1],"event_audit.tsv"),sep="\t",quote=FALSE,row.names=FALSE,fileEncoding="UTF-8")
+  stages <- c(search=1,paper=1,coverage=2,sampling=2,reading=3,figure=3,tree=3,
+              "species-reading"=3,"node-search"=4,node=4,tentative=4,event=5,conflict=6)
+  queue <- data.frame(stage=unname(stages[gaps$kind]),gaps)
+  write.table(queue[order(queue$stage),],file.path(a[1],"work_queue.tsv"),
+              sep="\t",quote=FALSE,row.names=FALSE,fileEncoding="UTF-8")
   write.table(gaps,file.path(a[1],"audit_gaps.tsv"),sep="\t",quote=FALSE,row.names=FALSE,fileEncoding="UTF-8")
   message("Literature audit: ",nrow(gaps)," open checks. See audit_gaps.tsv")
-  nrow(gaps)==0
+  list(tree_ready=!any(gaps$scope=="tree"), full_ready=nrow(gaps)==0,
+       pending=pending, deferred_papers=unique(sub("/.*","",gaps$key[paper_gap & event_gap])))
 }

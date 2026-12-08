@@ -115,6 +115,6 @@ Copyright © 2026 zibaitu。当前未授予额外开源许可。
 
 ## 正式绘图审核
 
-正式出图前请按 [审核表规范](SKILL.md#正式绘图检查) 准备 papers.tsv、coverage.tsv 和 evidence.tsv。尚有待核证据时，绘图命令末尾追加 --draft，检查命令中的目名改为 Rosales_DRAFT。
+正式出图前请按 [审核表规范](SKILL.md#正式绘图检查) 准备 papers.tsv、coverage.tsv 和 evidence.tsv。树已通过且还有待核事件时，Skill 会询问一起验收或分开验收。命令行可用 `--audit-mode=joint` 等所有事件通过，或用 `--audit-mode=split` 先输出带 `_CONFIRMED_EVENTS` 的已核实版。检查该版时使用同样的目名后缀。待核事项留在 `event_audit.tsv`，后续全部通过即输出正常文件名。用户明确需要预览时可用 `--draft --preview-only`，检查命令中的目名加 `_DRAFT`。
 本版增加替代文献检索及 replacements.tsv 逐项审核，详见 SKILL.md。
 每个物种至少需要一篇完成全文精读且核树直接取样的论文。所有纳入论文均需精读。审核输出 species_reading.tsv，逐种列出合格来源及数量。
