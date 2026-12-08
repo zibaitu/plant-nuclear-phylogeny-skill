@@ -45,7 +45,7 @@ python -m pip install pymupdf
 在仓库根目录运行。真实项目请使用独立结果目录，同名图会重新生成。
 
 ~~~powershell
-Rscript --vanilla pipeline/plot.R pipeline/examples/Demo Demo project
+Rscript --vanilla pipeline/plot.R pipeline/examples/Demo Demo project --example
 python pipeline/check.py pipeline/examples/Demo Demo project
 ~~~
 
@@ -104,3 +104,7 @@ pipeline/
 ## 授权
 
 Copyright © 2026 zibaitu。当前未授予额外开源许可。
+
+## 正式绘图审核
+
+正式出图前请按 [审核表规范](SKILL.md#正式绘图检查) 准备 papers.tsv、coverage.tsv 和 evidence.tsv。尚有待核证据时，绘图命令末尾追加 --draft，检查命令中的目名改为 Rosales_DRAFT。

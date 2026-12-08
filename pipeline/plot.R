@@ -127,6 +127,30 @@ draw=function(){
  dev.off()
 }
 stopifnot(grepl("^[A-Za-z][A-Za-z0-9_-]*$",a[2]))
+# Only audited inputs can use the publication filename.
+audit = function() {
+  papers = readtab("papers.tsv")
+  coverage = readtab("coverage.tsv")
+  evidence = readtab("evidence.tsv")
+  stopifnot(all(c("id","status","source","notes") %in% names(papers)),
+            nrow(papers)>0, !anyDuplicated(papers$id),
+            all(papers$status %in% c("reviewed","excluded")),
+            all(nzchar(papers$notes)), all(nzchar(papers$source)),
+            all(c("id","status","refs","search") %in% names(coverage)),
+            setequal(coverage$id,id), !anyDuplicated(coverage$id),
+            all(coverage$status=="direct"), all(nzchar(coverage$search)),
+            all(c("key","refs","figure","decision") %in% names(evidence)),
+            all(nzchar(evidence$figure)), all(nzchar(evidence$decision)))
+  keys = vapply(root:length(parid), function(i) paste(sort(id[desc(i)]),collapse=","), character(1))
+  stopifnot(all(c(keys,e$event_id) %in% evidence$key))
+  for (ref in c(coverage$refs,evidence$refs)) {
+    stopifnot(nzchar(ref),all(trimws(strsplit(ref,",")[[1]]) %in% papers$id[papers$status=="reviewed"]))
+  }
+  stopifnot(!length(u))
+}
+draft = "--draft" %in% a
+if (!draft && !("--example" %in% a && a[2]=="Demo")) audit()
+if (draft) a[2] = paste0(a[2],"_DRAFT")
 out=file.path(a[1],paste0(a[2],"_",a[3]))
 cairo_pdf(paste0(out,".pdf"),width=W/25.4,height=H/25.4,pointsize=12);draw()
 svglite::svglite(paste0(out,".svg"),width=W/25.4,height=H/25.4,pointsize=12);draw()
