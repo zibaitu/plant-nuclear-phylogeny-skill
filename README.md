@@ -1,8 +1,8 @@
 # Plant Nuclear Phylogeny Skill
 
-面向植物比较基因组学的 Codex Skill。按目整理核基因文献，记录分支依据，将已审核的系统树、全基因组加倍事件与 WGDI 自比统计绘制在一张图中。
+面向植物比较基因组学的 AI Skill。按目整理核基因文献，记录分支依据，将已审核的系统树、全基因组加倍事件与 WGDI 自比统计绘制在一张图中。
 
-当前版本 **3.0.1**。第一次使用可直接打开教程，把里面的提示词发给能操作本机文件和终端的 AI。[小白使用教程](docs/小白使用教程.md) · [Skill 说明](docs/Skill说明.md)
+当前版本 **3.0.1**。第一次使用可以把教程和提示词发给常用的 AI。教程说明如何在 Codex、WorkBuddy 等客户端调用 Skill，以及如何用豆包、DeepSeek 等聊天客户端辅助操作。[使用教程](docs/使用教程.md) · [Skill 说明](docs/Skill说明.md)
 
 ~~~text
 核对物种和外群
@@ -35,7 +35,7 @@ Rscript --vanilla pipeline/plot.R results Rosales project --audit-only
 
 ## 安装
 
-可从 GitHub 下载 ZIP，解压后按教程安装到项目内的 `.agents/skills`，也可安装到用户目录的 `.agents/skills`。软件环境需要支持 Cairo 的 R、`ape`、`svglite`、Python 3 和 PyMuPDF。教程包含无需 Git 的安装步骤和模拟项目验证。[查看安装教程](docs/小白使用教程.md)
+可从 GitHub 下载 ZIP，解压后按客户端方式导入 Skill，或保存在本机以便手动运行。软件环境需要支持 Cairo 的 R、`ape`、`svglite`、Python 3 和 PyMuPDF。教程包含无需 Git 的安装步骤和模拟项目验证。[查看安装教程](docs/使用教程.md)
 
 ## 快速开始
 
@@ -100,13 +100,13 @@ pipeline/
   read_wgdi_gene_count.R
   examples/Demo/
 docs/
-  小白使用教程.md
+  使用教程.md
   Skill说明.md
 ~~~
 
 ## 文档
 
-[小白使用教程](docs/小白使用教程.md) · [Skill 说明](docs/Skill说明.md) · [完整操作规范](SKILL.md) · [更新记录](CHANGELOG.md) · [贡献说明](CONTRIBUTING.md)
+[使用教程](docs/使用教程.md) · [Skill 说明](docs/Skill说明.md) · [完整操作规范](SKILL.md) · [更新记录](CHANGELOG.md) · [贡献说明](CONTRIBUTING.md)
 
 ## 授权
 
