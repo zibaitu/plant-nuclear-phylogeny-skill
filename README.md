@@ -2,7 +2,7 @@
 
 面向植物比较基因组学的 Codex Skill。按目整理核基因文献，记录分支依据，将已审核的系统树、全基因组加倍事件与 WGDI 自比统计绘制在一张图中。
 
-当前版本 **3.0.0**
+当前版本 **3.0.1**。第一次使用可直接打开教程，把里面的提示词发给能操作本机文件和终端的 AI。[小白使用教程](docs/小白使用教程.md) · [Skill 说明](docs/Skill说明.md)
 
 ~~~text
 核对物种和外群
@@ -35,26 +35,20 @@ Rscript --vanilla pipeline/plot.R results Rosales project --audit-only
 
 ## 安装
 
-在 PowerShell 中运行下列命令。如果已有同名 Skill，请先比较版本，避免覆盖。
-
-~~~powershell
-git clone https://github.com/zibaitu/plant-nuclear-phylogeny-skill.git "$HOME/.codex/skills/plant-nuclear-phylogeny"
-cd "$HOME/.codex/skills/plant-nuclear-phylogeny"
-Rscript -e 'install.packages(c("ape","svglite"), repos="https://cloud.r-project.org")'
-python -m pip install pymupdf
-~~~
-
-需要 Git、支持 Cairo 的 R 和 Python 3。推荐安装 Arial，以减少跨设备字宽变化。
+可从 GitHub 下载 ZIP，解压后按教程安装到项目内的 `.agents/skills`，也可安装到用户目录的 `.agents/skills`。软件环境需要支持 Cairo 的 R、`ape`、`svglite`、Python 3 和 PyMuPDF。教程包含无需 Git 的安装步骤和模拟项目验证。[查看安装教程](docs/小白使用教程.md)
 
 ## 快速开始
 
 ### 1. 验证模拟项目
 
-在仓库根目录运行。真实项目请使用独立结果目录，同名图会重新生成。
+在仓库根目录运行。命令把演示输入复制到临时目录并在其中生成图。
 
 ~~~powershell
-Rscript --vanilla pipeline/plot.R pipeline/examples/Demo Demo project --example
-python pipeline/check.py pipeline/examples/Demo Demo project
+$demo = Join-Path $env:TEMP ('plant-phylogeny-demo-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $demo | Out-Null
+Copy-Item -Path pipeline/examples/Demo/*.tsv,pipeline/examples/Demo/tree.nwk -Destination $demo
+Rscript --vanilla pipeline/plot.R $demo Demo project --example
+python -X utf8 pipeline/check.py $demo Demo project
 ~~~
 
 ### 2. 在新对话中分析一个目
@@ -100,14 +94,19 @@ expanded 隐藏右侧数据列。新增物种必须事先写入树和表格，�
 SKILL.md
 pipeline/
   plot.R
+  review.R
+  index_papers.py
   check.py
   read_wgdi_gene_count.R
   examples/Demo/
+docs/
+  小白使用教程.md
+  Skill说明.md
 ~~~
 
 ## 文档
 
-[完整操作规范](SKILL.md) · [更新记录](CHANGELOG.md) · [贡献说明](CONTRIBUTING.md)
+[小白使用教程](docs/小白使用教程.md) · [Skill 说明](docs/Skill说明.md) · [完整操作规范](SKILL.md) · [更新记录](CHANGELOG.md) · [贡献说明](CONTRIBUTING.md)
 
 ## 授权
 

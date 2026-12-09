@@ -3,15 +3,17 @@ name: plant-nuclear-phylogeny
 description: 按团队统一版式为不同植物目检索核基因文献、综合系统发育关系、标注多倍化证据并绘制 WGDI 项目树或文献扩展树，输出 SVG 和 PDF。适用于按目建树、复核多叉关系和统一制图。
 ---
 
-# 团队核基因综合树 v3.0
+# 团队核基因综合树 v3.0.1
 
 用户给出目名和项目根目录后按以下顺序工作。默认 project，要求纳入论文额外物种时用 expanded。只需重画时沿用已审核输入。示例仅供格式与测试，禁止将其关系或数值套给新目。
+
+首次安装与 Demo 验证见 [小白使用教程](docs/小白使用教程.md)。工作流、输入文件和验收口径见 [Skill 说明](docs/Skill说明.md)。
 
 ## 完整执行与续跑（优先于下文旧版草稿示例）
 默认一次调用持续推进。先读已有证据表和 work_queue.tsv，已有树先运行 --audit-only。新项目先建检索与阅读记录。按以下顺序逐项处理，审查失败是继续工作的信号。
 1. 优先近两年，扩展至五年及原始研究。按目、科、属、物种、异名和引文补检。全文受阻依次查出版社、开放库、作者公开稿和独立替代论文。每次在 searches.tsv 登记真实检索、结果与阻碍，追完 new 线索。
 2. 每种至少一篇直接取样的核基因原树，核对图号、叶名、材料与ID。未覆盖者专项补检。
-3. 逐篇读所有相关可得全文，包括方法、结果、讨论、局限、原图和相关补充树。每读完一篇立即更新 reading.tsv 和 figures.tsv，记录页码及取舍。索引、摘要或关键词命中不能算精读。
+3. 逐条筛选去重后的文献线索，逐篇精读每篇用于覆盖、定枝、倍性或加倍事件的文献，包括方法、结果、讨论、局限、原图和相关补充树。每读完一篇更新 reading.tsv 和 figures.tsv，记录页码及取舍。索引、摘要或关键词命中不能算精读。
 4. 每个未决分支至少查两个独立来源，比较取样、支持度与冲突，不强行二叉。
 5. 逐事件核查 WGD/WGT、Ks、共线性及谱系范围，记录证据和分歧，不能据自比峰定枝。
 6. 在共同叶集核对剪枝和冲突，更新综合树及节点记录。每批重跑审查，从证据表重建队列，不手改队列销项。
@@ -35,6 +37,8 @@ description: 按团队统一版式为不同植物目检索核基因文献、综�
 
 ## 调查与证据
 1. 只读递归清点项目内物种清单、统计工作簿、PDF、Newick、*.bi.csv、total.conf、*.new.gff 和 *.lens。按学名、异名、材料和编号核对，列出重复、缺项及外群。新建独立结果目录，避免覆盖。清单歧义会改变取样时询问。
+
+   保留项目 ID，优先用组装登录号或菌株、品系核对旧名、重分类及近缘同名材料。原表分组跨目时记录各材料实际分类，必要时图题改用准确的上级类群。保留目标清单，另列有依据的外群。杂交材料须记录亲本及数据范围，说明单树位置对应的核证据和局限。
 2. 阅读本地论文并联网检索目名、科属名及异名组合 nuclear phylogenomics、single-copy nuclear genes、species tree、WGD、synteny。以检索日为基准，先查近五年发表的核基因研究，优先核对近两年的同行评议论文。先找覆盖全目的骨架研究，再补科族属及单个物种。逐条核实首次正式在线发表日期。有更新研究覆盖同一分支时，对照取样、方法和支持度再选择。近期研究缺少关键物种或分支证据时，可补用能直接支持该分支的较早论文，并在证据表中注明年份和采用理由。核对正文方法、图号和补充树，排除叶绿体、线粒体及不能分离的混合证据。全文不可得只登记线索。默认逐篇尝试获取合法开放的正文 PDF，保存到项目 pdf 目录。核验 %PDF- 文件头、可解析页数、首页题名和 DOI。网页及失败响应登记来源与失败原因。未取得 PDF 时可核阅合法全文和原图并记录链接。逐篇核对方法、结果、图注、原树和加倍证据。
 3. 在结果目录建立 evidence.tsv，逐条保存 DOI/来源、图页、核数据集、方法、取样、后代ID、支持度原文、矛盾与采纳理由。先定外群和主骨架，再按共有物种对齐各来源，逐层加入兼容的科、族、属内分支。project 剪除额外末端并折叠单子节点，expanded 保留核树中可核实的额外物种并去重。冲突时查独立核证据及取样差异，证据不足保留多叉。杂交材料记录亲本及单树局限。不得按姓氏、名称或排版强制二叉。标明文献综合树，禁止捏造枝长、支持度、时间或冒充序列推断树。
 4. 仅凭明确的文献依据定位 WGD/WGT 和文献 Ks，禁止以单物种自比峰直接推断共享事件。扩展取样后重新核实每个事件覆盖集合。缺证据不画。对同枝多事件或非单系集合停止自动定位并报告，不能擅自丢弃。
@@ -46,20 +50,21 @@ description: 按团队统一版式为不同植物目检索核基因文献、综�
 3. 物种覆盖表 coverage.tsv 每个 ID 一行。列出直接入树文献和图号、仅有近缘参考、缺证据或冲突，以及后续处理。一篇树可直接覆盖多个物种。近缘种不能替代目标物种。禁止仅凭同属强行聚类。
 4. 逐节点溯源。evidence.tsv 中用后代 ID 集合定位每个内部节点，记录根与外群依据、原树共享取样、图号、方法、支持度类型及原值、冲突与裁决。原文未报告则明确标记。单独记录暂定、多叉、杂交及网状关系。未解决分支逐个补检并记录结果，证据不足保留多叉，禁止为了提高二叉率编造关系。
 5. 多倍化独立审核。逐事件核对出处、图页、事件类型、适用物种或祖先范围、Ks 来源和证据类别。无法精确落枝的候选写入 review.md 并说明原因。图例不得计作事件。WGDI 缺失填 —。
-6. 出图前检查。每个目标种均须有检索记录，每篇候选均须有处理状态，每个确定节点和已标事件均须有可核查证据。复查遗漏类群、冲突和外群，记录补检情况。未完成时只交付明确标记的初稿和缺口清单。模拟出图和脚本检查不能代替科学验收。
+6. 出图前检查。每个目标种均须有检索记录，每篇候选均须有处理状态，每个确定节点和已标事件均须有可核查证据。复查遗漏类群、冲突和外群，记录补检情况。树证据有缺口时交付核查记录，用户明确要求时可另出标注初稿。仅事件待核时按树与事件验收选择执行。模拟出图和脚本检查不能代替科学验收。
 7. 交付时在 review.md 汇总物种直接覆盖数/总数、仅近缘与缺证据名单、论文及树的各项计数、二叉与多叉节点数、暂定节点、事件及待核实项。复查 Newick 与成图对应关系、列对齐、图例、遮挡和缺失值。分别报告文献验收和绘图验收。所有目及两种绘图模式均适用。
 
 ## 数据接口
 复制 pipeline/examples/Demo 中三个文本文件的表头和格式到结果目录，替换全部数据，UTF-8 制表符。不要修改安装目录。
 - tree.nwk 使用有根 Newick，末端为唯一 ID 或 ID_学名，ID 仅字母数字。tentative.txt 可选，每行列一组逗号分隔的暂定节点全部后代 ID。
-- species.tsv 每个末端一行，组名按树序配色。两个数量字段为整数或 —。先核准同一物种自比归档版本，按 blockinfo CSV 数据行统计块数。在 R 中 source 技能 pipeline/read_wgdi_gene_count.R 后对匹配的文件调用 read_wgdi_syntenic_gene_count(block_file)，按两侧锚点映射去重。配置不匹配时记录原因并留缺，不用全基因数替代。倍性使用如 ALLO 4x、2x*、2n=42*、Variable*、Hybrid、Meso-8x 或 —，星号表示文献材料。扩展版仍需表头，未知项填 —。
+- species.tsv 每个末端一行，组名按树序配色。两个数量字段为整数或 —。核准同一物种、同一注释版本及同一自比配置，按 WGDI blockinfo CSV 数据行统计块数。在 R 中 source 技能 pipeline/read_wgdi_gene_count.R 后对配套 `*.bi.csv`、WGDI GFF、lens 和 total.conf 调用 read_wgdi_syntenic_gene_count(block_file)，按两侧锚点映射去重。只有 DIAMOND 命中、WGDI 原始 ICL 或种间比较，或者配置无法匹配时，两列填 — 并登记缺因。两列允许缺失，仍可推进文献建树。倍性或 2n 单独核对文献证据与材料，记录菌株、品系及差异。可用 ALLO 4x、2x*、2n=42*、Variable*、Hybrid、Meso-8x 或 —。星号表示文献材料。原文只报染色体条数且相位未明时保留原含义。勿用组装序列条数、Ks 峰或古加倍事件推算现存材料的倍性或 2n。扩展版仍需表头，未知项填 —。
 - events.tsv 无事件只保留标题。descendant_ids 填完整逗号分隔 ID 集合或 @root。evidence 使用 Nuclear tree + Ks、Nuclear-tree evidence、Synteny + Ks、Comparative genomics 之一。reference 填 DOI 和图号，literature_ks 未知留空。检查事件编号、来源和分支。长 Ks 和引用见图下清单。
 
 ## 运行与交付
-检查 Rscript、R 包 ape 和 svglite、Python 3 和 PyMuPDF。缺包可用 install.packages(c("ape","svglite")) 和 python -m pip install pymupdf。Windows 先设置 $env:LC_ALL='English_United States.utf8'。从技能根目录执行下列命令，将路径、目名和模式换成真实值。Rscript 不在 PATH 时查找本机安装路径。
-    
-    Rscript --vanilla pipeline/plot.R "结果目录" Demo project --example
-    python -X utf8 pipeline/check.py "结果目录" Demo project
+检查 Rscript、R 包 ape 和 svglite、Python 3 和 PyMuPDF。缺包可用 install.packages(c("ape","svglite")) 和 python -m pip install pymupdf。Windows 先设置 $env:LC_ALL='English_United States.utf8'。Rscript 不在 PATH 时查找本机安装路径。正式项目从 Skill 根目录执行下列命令，将结果目录、英文目名和模式换成真实值。模拟测试使用教程中的 Demo 命令。
+
+    Rscript --vanilla pipeline/plot.R "结果目录" Rosales project --audit-only
+    Rscript --vanilla pipeline/plot.R "结果目录" Rosales project
+    python -X utf8 pipeline/check.py "结果目录" Rosales project
 
 统一使用内置 R 模板，禁止另写项目专用主题。expanded 仅切换展示，额外末端必须在前面整合。验收脚本检查 SVG 物种行、事件号和 PDF 文字边界。另渲染预览逐区检查符号、组名、长标签、图例、引用及行列遮挡。对照证据表复核拓扑，输出 review.md 列出覆盖率、文献来源、未解析及暂定节点、缺失原因、版本和验收结果。失败时说明限制，不宣称通过。
 
@@ -77,7 +82,7 @@ description: 按团队统一版式为不同植物目检索核基因文献、综�
 
 ## V3 逐篇阅读和拓扑复核
 1. 在已有基础三表及审核表的项目运行 python pipeline/index_papers.py 结果目录 PDF目录。page_index.tsv 按页列出字符、图号和关键词。逐页核读原文和图注，低文本页渲染核查。索引仅用于导航。
-2. 运行 Rscript pipeline/plot.R 结果目录 目名 project --audit-only。首轮会创建缺少的五张表头，读取 audit_gaps.tsv，依次处理每项。原资料只读。证据表用UTF-8制表符，已有同名文件先核对列名。
+2. 备齐 tree.nwk、species.tsv、events.tsv、papers.tsv、coverage.tsv 和 evidence.tsv 后，运行 Rscript pipeline/plot.R 结果目录 目名 project --audit-only。首轮会创建缺少的五张审查表头。读取 audit_gaps.tsv 与 work_queue.tsv，依次处理每项。原资料只读。证据表用 UTF-8 制表符，已有同名文件先核对列名。
 3. reading.tsv 每篇一行，填写原文位置、方法、结果、限制、相关图编号清单（逗号分隔或 none）、补充材料核查情况和结论。仅完成精读后标 done。figures.tsv 每图一行，核证据填 nuclear，用途 tree、event 或 exclude，说明位置及理由。逐图核对正文和补充树；tree 必须写根方向核实、剪到项目实际取样的 Newick，仅用项目 ID，保留多叉，禁止填入原文未采样物种。
 4. searches.tsv 记录轮次、真实数据库、日期、检索式与结果，key 包括 order、family、genus、synonyms、citations、cited_by、各物种ID及每个未决节点的后代集合。遇新线索标 new，追读并记录结论后更新为具体处理结果。按缺口循环检索直至新证据处理完或明确记录无法取得的材料。不得虚构查询或自动填已读。
 5. nodes.tsv 按缺口表复制节点key，记录原因、文献、polytomy 或 tentative。逐对比较核树和综合树在共同取样中的不兼容有根分支，conflicts.tsv 复制冲突key并写理由、引用和 retain 或 collapse。共同物种不足三个时另行人工复核。无冲突不等于存在直接支持。事件仍按原规则审核。
