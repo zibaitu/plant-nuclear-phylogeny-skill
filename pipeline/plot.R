@@ -1,6 +1,8 @@
 a=commandArgs(TRUE)
 stopifnot(length(a)>=3,a[3]%in%c("project","expanded"))
 library(ape)
+script_path <- sub("^--file=", "", grep("^--file=", commandArgs(), value=TRUE)[1])
+source(file.path(dirname(normalizePath(script_path)), "event_markers.R"), encoding="UTF-8")
 readtab=function(f) read.delim(file.path(a[1],f),colClasses="character",quote="",na.strings=NULL,fileEncoding="UTF-8-BOM")
 s=readtab("species.tsv"); e=readtab("events.tsv")
 t=read.tree(file.path(a[1],"tree.nwk"))
@@ -75,7 +77,6 @@ if (draft && audit_only) stop("Audit-only cannot render a draft")
 demo <- "--example" %in% a && a[2]=="Demo" && !audit_only
 split_output <- FALSE
 if (!demo) {
-  script_path <- sub("^--file=", "", grep("^--file=",commandArgs(),value=TRUE)[1])
   source(file.path(dirname(normalizePath(script_path)), "review.R"),encoding="UTF-8")
   mode_file <- file.path(a[1],"audit_mode.txt")
   mode_arg <- grep("^--audit-mode=",a,value=TRUE)
@@ -104,6 +105,7 @@ if (!demo) {
   if (audit_only) quit(save="no")
 }
 stopifnot(!anyNA(b), !anyNA(typ), all(nzchar(e$reference)))
+factors <- event_factor(e$event, e[["multiplication_factor"]])
 p=s$ploidy_display
 pc=ifelse(p=="—",6,ifelse(grepl("ALLO",p),1,ifelse(grepl("Variable|/",p),3,ifelse(grepl("Hybrid",p),4,ifelse(grepl("Meso",p),5,2)))))
 fills=c("#A9CCEE","#A9D6C2","#F3CF9A","#E8B9D2","#D4C4E8","#F1F4F6")
@@ -163,7 +165,12 @@ draw=function(){
  if(length(kids(i))>2)points(x[i],y[i],pch=21,bg="white",col="#516679",cex=.65)
  }
  if(length(u))points(x[u],y[u],pch=5,col="#98652E",cex=.8)
- mark=function(xx,yy,j)points(xx,yy,pch=c(8,18,16,0)[j],cex=.75,lwd=1.1,col=ec[j])
+ mark=function(xx,yy,factor){
+  if (!factor %in% names(event_key)) return(invisible(NULL))
+  outline <- event_outline(factor)
+  polygon(xx + 1.05 * outline[,1], yy - 1.05 * outline[,2],
+          border=event_color[[factor]], col=event_fill(factor), lwd=1)
+ }
  for(i in seq_len(k)){
  h=b[i];xx=left[h]+1.8
  lab=e$event_id[i]
@@ -172,7 +179,7 @@ draw=function(){
   full=paste(lab,"· Ks",ks)
   if(strwidth(full,cex=6.2/12,font=2)+5<x[h]-left[h]) lab=full
  }
- mark(xx,y[h],typ[i]);tx(xx+2,y[h]-1.32,lab,6.2,2,col=ec[typ[i]])
+ mark(xx,y[h],factors[i]);tx(xx+2,y[h]-1.32,lab,6.2,2,col=ec[typ[i]])
  }
  tx(nm,y[1:n],s$scientific_name,7,3)
  if(proj){
@@ -189,21 +196,28 @@ draw=function(){
  tx(xx,y[1:n],list(id,count(s$syntenic_blocks),count(s$syntenic_genes),p)[[j]],6.2,if(j==1)2 else 1,if(j==4).5 else 1)
  }
  }
- legendrow=function(yy,title,js,labels,marks){
- tx(5,yy,title,6.5,2)
- for(i in seq_along(js)){
- xx=34+(i-1)*(W-35)/length(js);j=js[i]
- if(marks)mark(xx,yy,j) else rect(xx-2,yy-1.3,xx+2,yy+1.3,col=fills[j],border=NA)
- tx(xx+3,yy,labels[j])
- }}
  yy=bottom+5
- legendrow(yy,"WGD evidence",seq_along(ev),ev,TRUE);yy=yy+6
- if(proj){legendrow(yy,"Ploidy / origin",seq_along(pl),pl,FALSE);yy=yy+6}
+ tx(5,yy,"Polyploidy events",6.5,2)
+ for(i in seq_along(event_key)){
+  xx=34+(i-1)*(W-35)/length(event_key)
+  mark(xx,yy,names(event_key)[i])
+  tx(xx+3,yy,event_key[i])
+ }
+ yy=yy+6
+ if(proj){
+  tx(5,yy,"Ploidy / origin",6.5,2)
+  for(i in seq_along(pl)){
+   xx=34+(i-1)*(W-35)/length(pl)
+   rect(xx-2,yy-1.3,xx+2,yy+1.3,col=fills[i],border=NA)
+   tx(xx+3,yy,pl[i])
+  }
+  yy=yy+6
+ }
  ln(yy-2)
  if(length(lines)){
   event_lines=yy+2+4*(seq_along(lines)-1)
   starts=grep("^E[0-9]+ ",lines)
-  if(length(starts)==k)for(i in seq_len(k))mark(6,event_lines[starts[i]],typ[i])
+  if(length(starts)==k)for(i in seq_len(k))mark(6,event_lines[starts[i]],factors[i])
   tx(9,event_lines,lines)
  }
  yy=yy+4*length(lines)+4;ln(yy)

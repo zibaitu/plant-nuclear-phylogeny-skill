@@ -27,7 +27,7 @@ Rscript --vanilla pipeline/plot.R results Rosales project --audit-only
 ~~~
 
 
-支持项目版和文献扩展版。树宽、图高随取样调整，短 Ks 标签在空间足够时显示于枝上。图例统一显示四种 WGD 证据和两种分支状态符号，项目版另显示六种倍性或起源色块。
+支持项目版和文献扩展版。树宽、图高随取样调整，短 Ks 标签在空间足够时显示于枝上。多倍化图例使用六边形 WGT ×3、方形 WGD ×2、有色实心圆 WGDE ×5。分支状态和项目版倍性或起源色块独立显示。
 
 ## 适用场景
 
@@ -76,9 +76,10 @@ expanded 隐藏右侧数据列。新增物种必须事先写入树和表格，�
 |---|---|
 | [tree.nwk](pipeline/examples/Demo/tree.nwk) | 有根树，末端 ID 与物种表一一对应 |
 | [species.tsv](pipeline/examples/Demo/species.tsv) | 学名、分类组、块数、去重共线性基因数、倍性，缺失填 — |
-| [events.tsv](pipeline/examples/Demo/events.tsv) | 事件、完整后代 ID、证据类别、文献 Ks 和来源，无事件只留表头 |
+| [events.tsv](pipeline/examples/Demo/events.tsv) | 事件、完整后代 ID、证据类别、文献 Ks、来源及可选的文献事件倍数，无事件只留表头 |
 | tentative.txt | 可选，每行写一个暂定分支的后代 ID，以逗号分隔 |
-| 目名_模式.svg / .pdf | 矢量树图及打印版 |
+| 结果目录下的 pdf/ | 下载并核验通过的论文正文。来源和核阅状态见 papers.tsv |
+| 目名_模式.svg / .pdf | 输出到结果目录的矢量树图及打印版 |
 
 ## WGDI 和多倍化证据
 

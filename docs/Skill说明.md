@@ -44,11 +44,12 @@
 
 | 类别 | 文件与用途 |
 | --- | --- |
-| 三张绘图输入 | `tree.nwk` 为有根 Newick。`species.tsv` 提供 `id`、`scientific_name`、`group`、`syntenic_blocks`、`syntenic_genes`、`ploidy_display`。`events.tsv` 提供事件编号、完整后代 ID、证据类型、文献 Ks 和参考来源，无事件只保留表头 |
+| 三张绘图输入 | `tree.nwk` 为有根 Newick。`species.tsv` 提供 `id`、`scientific_name`、`group`、`syntenic_blocks`、`syntenic_genes`、`ploidy_display`。`events.tsv` 提供事件编号、完整后代 ID、证据类型、文献 Ks 和参考来源，可选 `multiplication_factor` 填论文明确支持的事件倍数。无事件只保留表头 |
 | 三张基础审核表 | `papers.tsv` 记录文献及状态，`coverage.tsv` 记录逐种直接覆盖，`evidence.tsv` 用完整后代 ID 集合或事件编号指向资料及采纳理由 |
 | 五张详审表 | `reading.tsv`、`figures.tsv`、`searches.tsv`、`nodes.tsv`、`conflicts.tsv`。备齐上述六个文件后，正式审查入口为缺少的详审表写入表头 |
 | 可选记录 | `replacements.tsv` 保存替代证据的裁决。`tentative.txt` 标暂定节点供复核，保留待定节点的草稿须注明状态 |
 | 自动生成的进度表 | `page_index.tsv` 提供 PDF 页码导航，`species_reading.tsv` 汇总逐种直接采样和精读，`audit_gaps.tsv` 和 `work_queue.tsv` 列缺口，`event_audit.tsv` 列事件审查状态，`audit_mode.txt` 保存选定的验收方式 |
+| 论文正文归档 | 下载并核验通过的正文 PDF 存放在本次建树结果目录的 `pdf` 子文件夹。下载受限或通过网页核阅的记录见 `papers.tsv` |
 | 交付 | `目名_project.pdf`、`目名_project.svg` 或 `目名_expanded.pdf`、`目名_expanded.svg`，以及由执行者整理的 `review.md` |
 
 各 TSV 使用 UTF-8 和制表符。绘图用的英文目名或类群名以字母开头，可含字母、数字、短横线和下划线。为避免审查记录和图片覆盖，按项目为独立结果目录选定输出位置。表头及审查要求见 [SKILL.md 的数据和审核规范](../SKILL.md#数据接口)。
