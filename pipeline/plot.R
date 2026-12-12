@@ -105,7 +105,10 @@ if (!demo) {
   if (audit_only) quit(save="no")
 }
 stopifnot(!anyNA(b), !anyNA(typ), all(nzchar(e$reference)))
-factors <- event_factor(e$event, e[["multiplication_factor"]])
+factors <- event_factor(e$event, e[["multiplication_factor"]],
+                        history=e[["polyploidy_history"]])
+legend_entries <- event_legend(factors)
+legend_rows <- ceiling(length(legend_entries)/4)
 p=s$ploidy_display
 pc=ifelse(p=="—",6,ifelse(grepl("ALLO",p),1,ifelse(grepl("Variable|/",p),3,ifelse(grepl("Hybrid",p),4,ifelse(grepl("Meso",p),5,2)))))
 fills=c("#A9CCEE","#A9D6C2","#F3CF9A","#E8B9D2","#D4C4E8","#F1F4F6")
@@ -139,7 +142,7 @@ for(i in root:length(parid))y[i]=mean(range(y[desc(i)]))
 for(i in order(d,decreasing=TRUE))if(i>n)y[i]=mean(range(y[kids(i)]))
 bottom=max(y)+6
 lines=unlist(lapply(seq_len(k),function(i)strwrap(paste(e$event_id[i],e$event[i],if(nzchar(e$literature_ks[i]))paste(" | Ks",e$literature_ks[i])," | ",e$reference[i]),width=floor(W/1.6))))
-H=bottom+42-6*(!proj)+4*length(lines)
+H=bottom+42-6*(!proj)+4*length(lines)+6*(legend_rows-1)
 ink="#1F2F40";rule="#C9D6E0"
 if(.Platform$OS.type=="windows")windowsFonts(Arial=windowsFont("Arial"))
 draw=function(){
@@ -166,20 +169,30 @@ draw=function(){
  }
  if(length(u))points(x[u],y[u],pch=5,col="#98652E",cex=.8)
  mark=function(xx,yy,factor){
-  if (!factor %in% names(event_key)) return(invisible(NULL))
-  outline <- event_outline(factor)
-  polygon(xx + 1.05 * outline[,1], yy - 1.05 * outline[,2],
-          border=event_color[[factor]], col=event_fill(factor), lwd=1)
+  if (is.na(factor)) return(invisible(NULL))
+  tone <- event_tone(factor)
+  if (event_badge(factor)) {
+   w <- event_badge_width(factor)
+   rect(xx-w,yy-1.25,xx+w,yy+1.25,border=tone,col="white",lwd=1)
+   tx(xx,yy,factor,6,adj=.5,col=tone)
+  } else {
+   outline <- event_outline(factor)
+   polygon(xx + 1.05 * outline[,1], yy - 1.05 * outline[,2],
+           border=tone, col=event_fill(factor), lwd=1)
+  }
  }
  for(i in seq_len(k)){
- h=b[i];xx=left[h]+1.8
+ h=b[i]
+ key <- factors[i]
+ badge_width <- if(!is.na(key) && event_badge(key)) event_badge_width(key) else 0
+ xx=left[h]+max(1.8,badge_width+.35)
  lab=e$event_id[i]
  ks=e$literature_ks[i]
  if(nzchar(ks)){
   full=paste(lab,"· Ks",ks)
   if(strwidth(full,cex=6.2/12,font=2)+5<x[h]-left[h]) lab=full
  }
- mark(xx,y[h],factors[i]);tx(xx+2,y[h]-1.32,lab,6.2,2,col=ec[typ[i]])
+ mark(xx,y[h],key);tx(xx+max(2,badge_width+.7),y[h]-1.32,lab,6.2,2,col=ec[typ[i]])
  }
  tx(nm,y[1:n],s$scientific_name,7,3)
  if(proj){
@@ -198,12 +211,15 @@ draw=function(){
  }
  yy=bottom+5
  tx(5,yy,"Polyploidy events",6.5,2)
- for(i in seq_along(event_key)){
-  xx=34+(i-1)*(W-35)/length(event_key)
-  mark(xx,yy,names(event_key)[i])
-  tx(xx+3,yy,event_key[i])
+ columns <- min(4,length(legend_entries))
+ for(i in seq_along(legend_entries)){
+  xx=34+((i-1)%%columns)*(W-35)/columns
+  row_y=yy+6*((i-1)%/%columns)
+  key <- names(legend_entries)[i]
+  mark(xx,row_y,key)
+  tx(xx+if(event_badge(key)) event_badge_width(key)+1.5 else 3,row_y,legend_entries[i])
  }
- yy=yy+6
+ yy=yy+6*legend_rows
  if(proj){
   tx(5,yy,"Ploidy / origin",6.5,2)
   for(i in seq_along(pl)){
@@ -217,8 +233,16 @@ draw=function(){
  if(length(lines)){
   event_lines=yy+2+4*(seq_along(lines)-1)
   starts=grep("^E[0-9]+ ",lines)
-  if(length(starts)==k)for(i in seq_len(k))mark(6,event_lines[starts[i]],factors[i])
-  tx(9,event_lines,lines)
+  line_x <- rep(9,length(lines))
+  if(length(starts)==k)for(i in seq_len(k)){
+   key <- factors[i]
+   mark(6,event_lines[starts[i]],key)
+   if(!is.na(key) && event_badge(key)){
+    last <- if(i==k) length(lines) else starts[i+1]-1
+    line_x[starts[i]:last] <- max(9,7.5+event_badge_width(key))
+   }
+  }
+  tx(line_x,event_lines,lines)
  }
  yy=yy+4*length(lines)+4;ln(yy)
  points(6,yy+3,pch=21,bg="white",col="#516679",cex=.65)

@@ -44,7 +44,7 @@
 
 | 类别 | 文件与用途 |
 | --- | --- |
-| 三张绘图输入 | `tree.nwk` 为有根 Newick。`species.tsv` 提供 `id`、`scientific_name`、`group`、`syntenic_blocks`、`syntenic_genes`、`ploidy_display`。`events.tsv` 提供事件编号、完整后代 ID、证据类型、文献 Ks 和参考来源，可选 `multiplication_factor` 填论文明确支持的事件倍数。无事件只保留表头 |
+| 三张绘图输入 | `tree.nwk` 为有根 Newick。`species.tsv` 提供 `id`、`scientific_name`、`group`、`syntenic_blocks`、`syntenic_genes`、`ploidy_display`。`events.tsv` 提供事件编号、完整后代 ID、证据类型、文献 Ks 和参考来源，可选 `multiplication_factor` 填论文明确支持的事件倍数，可选 polyploidy_history 填 Meso-8x。其他已核实倍数用数字标记并加入图例。无事件只保留表头 |
 | 三张基础审核表 | `papers.tsv` 记录文献及状态，`coverage.tsv` 记录逐种直接覆盖，`evidence.tsv` 用完整后代 ID 集合或事件编号指向资料及采纳理由 |
 | 五张详审表 | `reading.tsv`、`figures.tsv`、`searches.tsv`、`nodes.tsv`、`conflicts.tsv`。备齐上述六个文件后，正式审查入口为缺少的详审表写入表头 |
 | 可选记录 | `replacements.tsv` 保存替代证据的裁决。`tentative.txt` 标暂定节点供复核，保留待定节点的草稿须注明状态 |

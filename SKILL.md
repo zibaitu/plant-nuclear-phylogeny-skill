@@ -57,7 +57,7 @@ description: 按团队统一版式为不同植物目检索核基因文献、综�
 复制 pipeline/examples/Demo 中三个文本文件的表头和格式到结果目录，替换全部数据，UTF-8 制表符。不要修改安装目录。
 - tree.nwk 使用有根 Newick，末端为唯一 ID 或 ID_学名，ID 仅字母数字。tentative.txt 可选，每行列一组逗号分隔的暂定节点全部后代 ID。
 - species.tsv 每个末端一行，组名按树序配色。两个数量字段为整数或 —。核准同一物种、同一注释版本及同一自比配置，按 WGDI blockinfo CSV 数据行统计块数。在 R 中 source 技能 pipeline/read_wgdi_gene_count.R 后对配套 `*.bi.csv`、WGDI GFF、lens 和 total.conf 调用 read_wgdi_syntenic_gene_count(block_file)，按两侧锚点映射去重。只有 DIAMOND 命中、WGDI 原始 ICL 或种间比较，或者配置无法匹配时，两列填 — 并登记缺因。两列允许缺失，仍可推进文献建树。倍性或 2n 单独核对文献证据与材料，记录菌株、品系及差异。可用 ALLO 4x、2x*、2n=42*、Variable*、Hybrid、Meso-8x 或 —。星号表示文献材料。原文只报染色体条数且相位未明时保留原含义。勿用组装序列条数、Ks 峰或古加倍事件推算现存材料的倍性或 2n。扩展版仍需表头，未知项填 —。
-- events.tsv 无事件只保留标题。descendant_ids 填完整逗号分隔 ID 集合或 @root。evidence 使用 Nuclear tree + Ks、Nuclear-tree evidence、Synteny + Ks、Comparative genomics 之一。reference 填 DOI 和图号，literature_ks 未知留空。检查事件编号、来源和分支。长 Ks 和引用见图下清单。可加 multiplication_factor 列，按原文填整数或留空。
+- events.tsv 无事件只保留标题。descendant_ids 填完整逗号分隔 ID 集合或 @root。evidence 使用 Nuclear tree + Ks、Nuclear-tree evidence、Synteny + Ks、Comparative genomics 之一。reference 填 DOI 和图号，literature_ks 未知留空。检查事件编号、来源和分支。长 Ks 和引用见图下清单。可加 multiplication_factor 列，按原文填事件倍数或留空。明确记录古八倍化历史的事件可在 polyploidy_history 填 Meso-8x。倍数和历史类型按事件分别记录。
 
 ## 运行与交付
 检查 Rscript、R 包 ape 和 svglite、Python 3 和 PyMuPDF。缺包可用 install.packages(c("ape","svglite")) 和 python -m pip install pymupdf。Windows 先设置 $env:LC_ALL='English_United States.utf8'。Rscript 不在 PATH 时查找本机安装路径。正式项目从 Skill 根目录执行下列命令，将结果目录、英文目名和模式换成真实值。模拟测试使用教程中的 Demo 命令。
@@ -70,7 +70,7 @@ description: 按团队统一版式为不同植物目检索核基因文献、综�
 
 
 
-多倍化图例统一使用六边形 WGT ×3、方形 WGD ×2、有色实心圆 WGDE ×5。仅给有对应倍数证据的事件加符号。来源未明确倍数或报告其他倍数时保留事件编号与引文。分支状态符号和项目版倍性或染色体数色块继续独立显示，证据类别记录在 events.tsv。
+多倍化图例统一使用六边形 WGT ×3、方形 WGD ×2、有色实心圆 WGDE ×5。仅给有对应倍数证据的事件加符号。其他有文献支持的事件倍数用带数字的标记。古八倍化历史用紫色三角形。其他标记仅在图中有相应事件时加入图例。证据未明确事件倍数或历史类型时保留事件编号与引文。分支状态符号和项目版倍性或染色体数色块继续独立显示，证据类别记录在 events.tsv。
 
 自适应项目版按同一行学名与 ID 的实际字宽计算列起点。最紧一行预留约 4 mm，所有 ID 保持右对齐，后续 WGDI 和倍性列随表格整体移动。验收时检查最长学名和最宽 ID 的行，确保正文无重叠。
 
