@@ -1,0 +1,14 @@
+{
+  "release": "5.0.0-20261219",
+  "kew": "4.0",
+  "count": 49,
+  "sha256": {
+    "events.tsv": "a74d862a0872606676d268e4f6951465df5202167d270b85455254873e9ec8a1",
+    "evidence.tsv": "7881009c8f48237dd22c1fb5b2ba0abc7992a0e5040e24ba88d2189a2d653f3f",
+    "pending.tsv": "ceac087039263b37142f464e6b66a1630825db5e054bdd44568a935dcfc2da1e",
+    "README.md": "9c6f994454c589626aab522ff6a570ccc45dfb0e4e2ede67efba2170e629ed9c",
+    "references.tsv": "bded495b43e28be8b7c8724ed344a2db3f38c2f3ef8cca42763301348461c9c6",
+    "kew/base.zip": "583e738bd57701158a3090bd339be5e02dfddd6fb8b5a21809c58ea6f4941771",
+    "kew/figures.zip": "814502f3996e834b2d8e93f97c3856aeec1f4aa92a8d08d2bba67cfc6cd44b89"
+  }
+}

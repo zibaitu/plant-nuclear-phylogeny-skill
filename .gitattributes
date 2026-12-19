@@ -1,2 +1,8 @@
-*.pdf binary
 * text=auto eol=lf
+*.pdf binary
+*.png binary
+*.zip binary
+# Keep versioned data byte-identical to database/version.json.
+database/** -text whitespace=cr-at-eol
+# Empty final TSV columns end in a delimiter.
+database/*.tsv -text whitespace=-trailing-space,cr-at-eol

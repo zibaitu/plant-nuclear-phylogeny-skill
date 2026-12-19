@@ -1,120 +1,65 @@
-# Plant Nuclear Phylogeny Skill
+# Plant Nuclear Phylogeny Skill · v5.0.0
 
-面向植物比较基因组学的 AI Skill。按目整理核基因文献，记录分支依据，将已审核的系统树、全基因组加倍事件与 WGDI 自比统计绘制在一张图中。
+用核基因文献为自己的植物材料构建系统发育综合树，也可以把这些材料放到 Kew 被子植物总树中，查看亲缘关系和有文献依据的多倍化事件。
 
-当前版本 **3.0.1**。第一次使用可以把教程和提示词发给常用的 AI。教程说明如何在 Codex、WorkBuddy 等客户端调用 Skill，以及如何用豆包、DeepSeek 等聊天客户端辅助操作。[使用教程](docs/使用教程.md) · [Skill 说明](docs/Skill说明.md)
+[下载 v5.0.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/archive/refs/tags/v5.0.0.zip) · [使用教程](docs/使用教程.md) · [Skill 说明](docs/Skill说明.md) · [更新记录](CHANGELOG.md) · [历史版本](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tags)
 
-~~~text
-核对物种和外群
-  → 筛选核基因系统树
-  → 对照文献整合分支
-  → 标注 WGD / WGT 和文献 Ks
-  → 匹配 WGDI 共线性块与去重基因数
-  → 导出 SVG、PDF 并检查
-~~~
+![Kew 4.0 被子植物环形总树，左侧按目和科导航，右侧查看多倍化事件](docs/images/kew.png)
 
-![五个模拟物种的项目树](pipeline/examples/Demo/Demo_project.svg)
+**64 目 · 417 科 · 20,375 个物种级末端 · 49 个公共事件**。图中展示 Kew 4.0 的核基因取样，含仅鉴定到属的记录。多倍化事件由本项目另据文献整理。[数据来源及证据等级](database/README.md)
 
-图中物种、数值和事件均为模拟数据。[查看 PDF](pipeline/examples/Demo/Demo_project.pdf)
+## 选择工作方式
 
-## 3.0.0 的新增能力
+| 选择 | 需要提供 | 可以得到 |
+| --- | --- | --- |
+| **两者同时执行（推荐）** | 目名和项目目录 | 项目树、Kew 交互总树中的项目高亮、匹配表和事件定位表 |
+| 仅项目树 | 目名和项目目录 | 按项目清单绘制的 PDF、SVG，附文献、节点和事件审核记录 |
+| 仅 Kew 总树 | 无需项目数据 | 目、科、物种三级图，每级有 PDF、SVG 和 Newick，另有交互式 `species.html` |
 
-逐页索引、逐图登记、检索追踪、节点复查和共同取样的有根树冲突检测。按 [V3 审核步骤](SKILL.md#v3-逐篇阅读和拓扑复核) 先运行以下命令。首次检查会生成缺失的登记表和待办清单。人工或 AI 负责实际阅读和检索。
+把完整目录安装为 `plant-nuclear-phylogeny`，向能访问项目文件和终端的 AI 发送下面这段话。将示例路径替换为自己的项目目录。
 
-~~~bash
-python pipeline/index_papers.py results results/pdf
-Rscript --vanilla pipeline/plot.R results Rosales project --audit-only
-~~~
+```text
+$plant-nuclear-phylogeny
+两者同时执行。我的项目是檀香目，目录为 D:\我的项目\檀香目。
+请先核对取样，在 Kew 中标出匹配物种，再继续项目树八阶段。
+分别播报进度，交付时列出未匹配材料和待核事件。
+```
 
+**只想看总树？** 解压后在含 `SKILL.md` 的目录运行下方命令。使用 Python 3 和本机浏览器即可离线查看随包提供的图。首次运行在本机解包，之后可以复用。
 
-支持项目版和文献扩展版。树宽、图高随取样调整，短 Ks 标签在空间足够时显示于枝上。多倍化图例使用六边形 WGT ×3、方形 WGD ×2、有色实心圆 WGDE ×5。其他已核实倍数用数字标记，古八倍化历史用紫色三角形。相应事件出现时自动加入图例。分支状态和项目版倍性或起源色块独立显示。
+```powershell
+python -X utf8 scripts/kew_browser.py --open
+```
 
-## 适用场景
+## 从整棵树查到一篇论文
 
-多个成员分别负责不同的目，希望统一图形格式并保留每个分支的出处。文献判断由使用者与 AI 共同完成。R 程序读取审核后的 Newick，不从序列估计物种树。枝长仅用于排版。
+按 `/` 搜索中文目名、科名、拉丁学名或事件编号。试试输入 `LUPI`，查看羽扇豆属祖先的三倍化。右栏将分支覆盖的 10 个末端与审核摘要里明确取样的材料分列，可继续查看证据、年代、Ks 和文献。点选两个物种可以比较它们到最近共同祖先的路径。
 
-## 安装
+![LUPI 的落枝、后代范围与文献证据](docs/images/lupi.png)
 
-可从 GitHub 下载 ZIP，解压后按客户端方式导入 Skill，或保存在本机以便手动运行。软件环境需要支持 Cairo 的 R、`ape`、`svglite`、Python 3 和 PyMuPDF。教程包含无需 Git 的安装步骤和模拟项目验证。[查看安装教程](docs/使用教程.md)
+公共库的 **44 个 WGD 和 5 个 WGT** 位于 46 条分支。只显示通过本版审核的 A、B 级事件。分支上没有标记时，不能据此排除多倍化。项目物种的绿色标记表示学名匹配，材料身份仍需单独核实。
 
-## 快速开始
+## 项目树怎样验收
 
-### 1. 验证模拟项目
+项目树只保留项目清单内的材料。每个目标种至少要有一篇完成精读且直接取样的核基因原树论文。逐图核对取样、支持度与冲突，再整合分支和多倍化事件。证据不足的关系保留多叉。右侧可列出 WGDI 自比统计、文献倍性或染色体数，缺失项显示为 `—`。
 
-在仓库根目录运行。命令把演示输入复制到临时目录并在其中生成图。
+![五个模拟材料的项目树](examples/Demo/Demo_project.svg)
 
-~~~powershell
-$demo = Join-Path $env:TEMP ('plant-phylogeny-demo-' + [guid]::NewGuid().ToString('N'))
-New-Item -ItemType Directory -Path $demo | Out-Null
-Copy-Item -Path pipeline/examples/Demo/*.tsv,pipeline/examples/Demo/tree.nwk -Destination $demo
-Rscript --vanilla pipeline/plot.R $demo Demo project --example
-python -X utf8 pipeline/check.py $demo Demo project
-~~~
+[演示输入](examples/Demo) · [演示 PDF](examples/Demo/Demo_project.pdf) 中的材料、事件和数值均为模拟数据。运行演示、正式审查和续跑步骤见[使用教程](docs/使用教程.md)。
 
-### 2. 在新对话中分析一个目
+## 版本与回溯
 
-~~~text
-使用 $plant-nuclear-phylogeny 分析 Rosales，项目目录为 E:/Rosales。
-先核对物种与外群，优先检索近五年、重点核对近两年的核基因研究。
-逐篇记录发表年份、DOI、图号和分支依据。
-保留证据不足的多叉关系，排除叶绿体和线粒体证据。
-将已核实的 WGDI 自比结果和文献加倍事件绘成项目版，并提交核查报告。
-~~~
+| 标签 | 内容 |
+| --- | --- |
+| [v5.0.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v5.0.0) | 项目树八阶段、Kew 交互总树、公共多倍化事件库。程序位于 `scripts/` |
+| [v3.0.1](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v3.0.1) | 升级前的 GitHub 原版。保留 `pipeline/`、文献扩展版和旧教程，供复现历史结果。[下载旧版](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/archive/refs/tags/v3.0.1.zip) |
 
-### 3. 只重画已审核的树
+请分目录解压两个版本，复现时使用对应版本的说明。新版不再提供文献扩展版。项目树和 Kew 总树各自保留自己的取样范围。
 
-~~~bash
-Rscript --vanilla pipeline/plot.R results Rosales expanded
-python pipeline/check.py results Rosales expanded
-~~~
+[执行规范](SKILL.md) · [Kew 操作与引用](kew.md) · [事件库维护](events.md) · [贡献说明](CONTRIBUTING.md)
 
-expanded 隐藏右侧数据列。新增物种必须事先写入树和表格，并重新核实事件对应的后代集合。
+## 来源与授权
 
-## 输入与输出
+Kew 树源自 Royal Botanic Gardens, Kew 的 Tree of Life Explorer 4.0（Angiosperms353），按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。已移除外群、去除重复样本、规范名称并重绘。附加事件的论文依据和筛选方法见[数据库说明](database/README.md)。交互图所含第三方程序和字体的许可见 [HTML 模板](scripts/kew_view.html)。
 
-| 文件 | 说明 |
-|---|---|
-| [tree.nwk](pipeline/examples/Demo/tree.nwk) | 有根树，末端 ID 与物种表一一对应 |
-| [species.tsv](pipeline/examples/Demo/species.tsv) | 学名、分类组、块数、去重共线性基因数、倍性，缺失填 — |
-| [events.tsv](pipeline/examples/Demo/events.tsv) | 事件、完整后代 ID、证据类别、文献 Ks、来源及可选的文献事件倍数，无事件只留表头 |
-| tentative.txt | 可选，每行写一个暂定分支的后代 ID，以逗号分隔 |
-| 结果目录下的 pdf/ | 下载并核验通过的论文正文。来源和核阅状态见 papers.tsv |
-| 目名_模式.svg / .pdf | 输出到结果目录的矢量树图及打印版 |
-
-## WGDI 和多倍化证据
-
-可从 R 加载 [基因统计函数](pipeline/read_wgdi_gene_count.R)，对同一归档的自比结果调用 read_wgdi_syntenic_gene_count(block_file)。两端锚点基因按 ID 去重。自比峰本身不能确定多个物种共享的加倍事件。
-
-## 验证与故障排查
-
-检查程序核对 SVG 中的物种、项目行和事件编号以及 PDF 文字边界。仍需人工核实拓扑、文献和标签遮挡。出现 Non-clade 时检查后代集合。相同分支存在多个事件时需人工复核，当前脚本会停止。
-
-## 项目结构
-
-~~~text
-SKILL.md
-pipeline/
-  plot.R
-  review.R
-  index_papers.py
-  check.py
-  read_wgdi_gene_count.R
-  examples/Demo/
-docs/
-  使用教程.md
-  Skill说明.md
-~~~
-
-## 文档
-
-[使用教程](docs/使用教程.md) · [Skill 说明](docs/Skill说明.md) · [完整操作规范](SKILL.md) · [更新记录](CHANGELOG.md) · [贡献说明](CONTRIBUTING.md)
-
-## 授权
-
-Copyright © 2026 zibaitu。当前未授予额外开源许可。
-
-## 正式绘图审核
-
-正式出图前请按 [审核表规范](SKILL.md#正式绘图检查) 准备 papers.tsv、coverage.tsv 和 evidence.tsv。树已通过且还有待核事件时，Skill 会询问一起验收或分开验收。命令行可用 `--audit-mode=joint` 等所有事件通过，或用 `--audit-mode=split` 先输出带 `_CONFIRMED_EVENTS` 的已核实版。检查该版时使用同样的目名后缀。待核事项留在 `event_audit.tsv`，后续全部通过即输出正常文件名。用户明确需要预览时可用 `--draft --preview-only`，检查命令中的目名加 `_DRAFT`。
-本版增加替代文献检索及 replacements.tsv 逐项审核，详见 SKILL.md。
-每个物种至少需要一篇完成全文精读且核树直接取样的论文。所有纳入论文均需精读。审核输出 species_reading.tsv，逐种列出合格来源及数量。
+Copyright © 2026 zibaitu。作者原创内容沿用原仓库的授权范围，未授予额外开源许可。

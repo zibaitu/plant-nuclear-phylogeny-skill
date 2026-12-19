@@ -3,3 +3,5 @@
 __pycache__/
 results/
 .env
+*.pyc
+/Kew高亮*/

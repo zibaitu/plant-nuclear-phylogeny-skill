@@ -1,0 +1,306 @@
+﻿source_id	category	grade
+1KP:ACCHα	pending	D
+1KP:ACCHβ	incomplete	
+1KP:ADIAα	outside	
+1KP:AGAFα	single	
+1KP:ALCOα	pending	C
+1KP:ALINα	incomplete	
+1KP:ALINβ	incomplete	
+1KP:ALVEα	single	
+1KP:AMBOα	excluded	
+1KP:AMREα	extra	
+1KP:AMREβ	incomplete	
+1KP:ANGRα	incomplete	
+1KP:ANMAα	incomplete	
+1KP:APREα	single	
+1KP:ARMEα	single	
+1KP:ARTHβ	incomplete	
+1KP:ARTHγ	pending	D
+1KP:ASNIα	outside	
+1KP:AUJAα	single	
+1KP:AUSCα	single	
+1KP:AZOLα	outside	
+1KP:BAALα	single	
+1KP:BAALβ	incomplete	
+1KP:BACAα	single	
+1KP:BATOα	extra	
+1KP:BIJAα	single	
+1KP:BRNIα	incomplete	
+1KP:BRSIα	single	
+1KP:BTERα	outside	
+1KP:BUAPα	outside	
+1KP:BUSEα	single	
+1KP:BYGIα	single	
+1KP:CANEα	single	
+1KP:CASAα	extra	
+1KP:CASYα	single	
+1KP:CELTα	single	
+1KP:CERAα	outside	
+1KP:CHMOα	outside	
+1KP:CHROα	outside	
+1KP:CHTEα	missing	
+1KP:CIINα	single	
+1KP:CLGYα	single	
+1KP:COFLα	pending	D
+1KP:COOFα	single	
+1KP:COPOα	single	
+1KP:COSUα	outside	
+1KP:COTIα	outside	
+1KP:CRAPα	incomplete	
+1KP:CYATα	outside	
+1KP:CYATβ	outside	
+1KP:CYATγ	excluded	
+1KP:CYBRα	outside	
+1KP:DAGIα	incomplete	
+1KP:DIASα	missing	
+1KP:DIOSα	incomplete	
+1KP:DISCα	outside	
+1KP:DIVIα	pending	D
+1KP:DLECα	single	
+1KP:DRDEα	single	
+1KP:DRWIα	single	
+1KP:ELPUα	single	
+1KP:ENSTα	outside	
+1KP:EQUIα	outside	
+1KP:ERCOα	missing	
+1KP:ERISα	outside	
+1KP:ESCAα	single	
+1KP:EUMEα	single	
+1KP:EXAFα	extra	
+1KP:EXCUα	pending	C
+1KP:FRAPα	single	
+1KP:FRMUα	single	
+1KP:FRMUβ	incomplete	
+1KP:FRULα	outside	
+1KP:GABOα	single	
+1KP:GAGRα	single	
+1KP:GEMAα	single	
+1KP:GINKα	outside	
+1KP:GLSOβ	pending	C
+1KP:GLSUα	extra	
+1KP:GOKEα	pending	D
+1KP:GRLIα	extra	
+1KP:GYDIα	extra	
+1KP:GYRAα	single	
+1KP:HEBUα	extra	
+1KP:HEHEα	incomplete	
+1KP:HEJAα	single	
+1KP:HICAα	extra	
+1KP:HICAβ	single	
+1KP:HUSQα	outside	
+1KP:HUSQβ	outside	
+1KP:HYMEα	excluded	
+1KP:HYPEα	single	
+1KP:ILFLα	pending	D
+1KP:IMPAα	missing	
+1KP:ISTEα	outside	
+1KP:ISTEβ	outside	
+1KP:KOSPα	single	
+1KP:LAINα	extra	
+1KP:LATRα	single	
+1KP:LAVAα	single	
+1KP:LEIAα	outside	
+1KP:LEIAβ	excluded	
+1KP:LINDα	outside	
+1KP:LISBα	incomplete	
+1KP:LIUSα	incomplete	
+1KP:LOLOα	extra	
+1KP:LONCα	outside	
+1KP:LYAPα	outside	
+1KP:LYCOα	outside	
+1KP:LYCOβ	outside	
+1KP:LYGOα	outside	
+1KP:MAAMα	single	
+1KP:MAESα	single	
+1KP:MALEα	incomplete	
+1KP:MARAα	excluded	
+1KP:MEBRα	outside	
+1KP:MELIα	single	
+1KP:MEMAα	incomplete	
+1KP:MEPAα	single	
+1KP:MEPAβ	incomplete	
+1KP:METAα	outside	
+1KP:MIFIα	outside	
+1KP:MIKUα	outside	
+1KP:MOPEα	missing	
+1KP:MOUNα	extra	
+1KP:MUACα	incomplete	
+1KP:NAVIα	single	
+1KP:NAVIβ	incomplete	
+1KP:NEPNα	single	
+1KP:NUADα	incomplete	
+1KP:NUEIα	outside	
+1KP:OCMOα	incomplete	
+1KP:OEGRα	incomplete	
+1KP:OLEUα	incomplete	
+1KP:OLEUβ	incomplete	
+1KP:OPHIα	outside	
+1KP:ORFAα	single	
+1KP:ORRPα	incomplete	
+1KP:ORSAγ	pending	D
+1KP:OSMNα	outside	
+1KP:OSMNβ	excluded	
+1KP:OXALα	missing	
+1KP:OXPUα	pending	C
+1KP:PASOα	incomplete	
+1KP:PASOβ	incomplete	
+1KP:PEBOα	single	
+1KP:PHFOα	outside	
+1KP:PHLUα	single	
+1KP:PHMAα	single	
+1KP:PHPAα	outside	
+1KP:PHTEα	incomplete	
+1KP:PHYDα	outside	
+1KP:PHYLα	missing	
+1KP:PICAα	incomplete	
+1KP:PINEα	outside	
+1KP:PLCRα	single	
+1KP:PLOCα	pending	D
+1KP:POCNα	pending	C
+1KP:PODOα	outside	
+1KP:POLUα	missing	
+1KP:POLUβ	missing	
+1KP:POPRα	single	
+1KP:PRVUα	single	
+1KP:PSILα	outside	
+1KP:PSILβ	outside	
+1KP:PTANα	outside	
+1KP:PTERα	excluded	
+1KP:PYMAα	single	
+1KP:QUSAα	single	
+1KP:REODα	pending	C
+1KP:RHMAα	pending	D
+1KP:RHRAα	missing	
+1KP:RLINβ	outside	
+1KP:SAACα	pending	D
+1KP:SAHEα	pending	C
+1KP:SAJAα	outside	
+1KP:SASTα	single	
+1KP:SASTβ	single	
+1KP:SATRα	missing	
+1KP:SCEPα	outside	
+1KP:SCHIα	missing	
+1KP:SCHLα	outside	
+1KP:SCMEα	single	
+1KP:SCMEβ	extra	
+1KP:SEKRα	outside	
+1KP:SIANα	single	
+1KP:SIMHα	single	
+1KP:SLSCα	missing	
+1KP:SMBOα	single	
+1KP:SOURα	single	
+1KP:SPPAα	outside	
+1KP:SPPOα	pending	D
+1KP:STADα	single	
+1KP:STOMα	outside	
+1KP:STOMβ	outside	
+1KP:STRSα	single	
+1KP:STSPα	single	
+1KP:STTRα	single	
+1KP:STTUα	single	
+1KP:SYMIα	incomplete	
+1KP:TECOα	outside	
+1KP:TENEα	single	
+1KP:TRARα	single	
+1KP:TREIα	single	
+1KP:TRPRα	single	
+1KP:URDIα	single	
+1KP:UTRIα	missing	
+1KP:VERBα	missing	
+1KP:VILIα	outside	
+1KP:VITRα	single	
+1KP:WELMα	outside	
+1KP:XASTα	incomplete	
+1KP:XASTβ	incomplete	
+PGDD:PAPI	pending	C
+PGDD:CAES	incomplete	
+PGDD:BRCE	pending	D
+PGDD:CAPP	single	
+PGDD:TARE	missing	
+PGDD:BRAS b	single	
+PGDD:MALV	single	
+PGDD:MAHE	extra	
+PGDD:POSA	pending	D
+PGDD:LINU a	single	
+PGDD:LINU b	single	
+PGDD:MYRT	extra	
+PGDD:LYTH	incomplete	
+PGDD:TRAP	missing	
+PGDD:OLEA a	incomplete	
+PGDD:OLEA b	incomplete	
+PGDD:ASTE	extra	
+PGDD:APIO a	incomplete	
+PGDD:APIO b	incomplete	
+PGDD:AMAR	single	
+PGDD:KALA	single	
+PGDD:RANU	incomplete	
+PGDD:MUSA a	incomplete	
+PGDD:MUSA b	incomplete	
+PGDD:ASPA	extra	
+PGDD:ARAC a	pending	D
+PGDD:ARAC b	pending	D
+PGDD:NYMP	pending	D
+PGDD:DIOS	pending	D
+PGDD:TRIC	pending	C
+PGDD:CUCU	pending	D
+PGDD:BEFU	missing	
+PGDD:ACTI a	pending	D
+PGDD:ACTI b	incomplete	
+PGDD:PASE a	missing	
+PGDD:PASE b	incomplete	
+PGDD:EURY	single	
+PGDD:PIPE	single	
+PGDD:LARD	single	
+PGDD:BUXA	pending	C
+PGDD:ACHN	missing	
+PGDD:BONI	single	
+PGDD:PHRA	single	
+PGDD:POLG	pending	D
+PGDD:CARY	extra	
+PGDD:ACPT	incomplete	
+PGDD:NYSS	pending	C
+PGDD:PRIM	pending	D
+PGDD:NEOL	single	
+PGDD:UTRI	single	
+PGDD:OROB	incomplete	
+PGDD:OCIM	single	
+PGDD:ROSM	missing	
+PGDD:STRI	single	
+PGDD:STRE	single	
+PGDD:ANTI	single	
+PGDD:SALV	missing	
+PGDD:BORA a	single	
+PGDD:BORA b	single	
+PGDD:SMAL	single	
+PGDD:HELI	extra	
+PGDD:ARAL	pending	D
+PGDD:ELEU	single	
+PGDD:BAUH	single	
+PGDD:TRIP	single	
+PGDD:RHIZ	pending	D
+PGDD:MELA a	single	
+PGDD:MELA b	single	
+PGDD:HIBI	single	
+PGDD:DIPT	pending	C
+PGDD:THYM	extra	
+PGDD:STAP	missing	
+PGDD:BRET	single	
+PGDD:LOME	incomplete	
+PGDD:ORYC	single	
+PGDD:TOON	single	
+PGDD:CERA a	pending	D
+PGDD:CERA b	pending	D
+PGDD:TAMA	single	
+PGDD:LEPI	missing	
+PGDD:ACON	missing	
+PGDD:POLY a	missing	
+PGDD:POLY b	missing	
+PGDD:MESU	single	
+PGDD:CORN	pending	D
+PGDD:ABEL	single	
+PGDD:RHSE	single	
+PGDD:BRSH a	single	
+PGDD:BRSH b	pending	D
+PGDD:SANT	pending	D
+PGDD:BOTH	single	
+PGDD:COMO	pending	D

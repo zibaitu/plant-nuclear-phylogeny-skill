@@ -1,5 +1,5 @@
 a=commandArgs(TRUE)
-stopifnot(length(a)>=3,a[3]%in%c("project","expanded"))
+if (length(a) < 3 || a[3] != "project") stop("Use plot.R for project trees and kew.R for Kew trees.")
 library(ape)
 script_path <- sub("^--file=", "", grep("^--file=", commandArgs(), value=TRUE)[1])
 source(file.path(dirname(normalizePath(script_path)), "event_markers.R"), encoding="UTF-8")
@@ -23,7 +23,14 @@ anchor=function(v){
  b
 }
 b=vapply(e$descendant_ids,function(v) tryCatch(anchor(v),error=function(err) NA_real_),numeric(1))
-b[duplicated(b) | duplicated(b,fromLast=TRUE)] <- NA_real_
+for (h in unique(b[duplicated(b) & !is.na(b)])) {
+ ii=which(b==h)
+ seqs=e$sequence[ii]
+ ids=unique(e$series[ii])
+ reviewed=length(ids)==1 && nzchar(trimws(ids)) && length(seqs)==length(ii) &&
+   (all(seqs=="?") || (all(grepl("^[1-9][0-9]*$",seqs)) && !anyDuplicated(seqs)))
+ if(!reviewed) b[ii]=NA_real_
+}
 tent=file.path(a[1],"tentative.txt")
 u=if(file.exists(tent))sapply(readLines(tent),anchor) else integer()
 ev=c("Nuclear tree + Ks","Nuclear-tree evidence","Synteny + Ks","Comparative genomics")
@@ -104,7 +111,8 @@ if (!demo) {
   }
   if (audit_only) quit(save="no")
 }
-stopifnot(!anyNA(b), !anyNA(typ), all(nzchar(e$reference)))
+if (anyNA(b)) stop("Check clade or shared-branch series for ", paste(e$event_id[is.na(b)], collapse=", "))
+stopifnot(!anyNA(typ), all(nzchar(e$reference)))
 factors <- event_factor(e$event, e[["multiplication_factor"]],
                         history=e[["polyploidy_history"]])
 legend_entries <- event_legend(factors)
@@ -117,32 +125,37 @@ pal=c("#0072B2","#E69F00","#009E73","#CC79A7","#56B4E9","#D55E00","#7B5EA7","#F0
 depth=function(i)if(i==root)0 else 1+depth(parid[i])
 d=sapply(seq_along(parid),depth)
 step=max(12,if(n<15)104/max(d) else 94/max(d)); gw=max(34,max(nchar(s$group))*1.9)
-x=gw+14+d*step;x[1:n]=max(x)+3
+many=max(1,table(b))
+slot=if(many>1) max(12,6+max(nchar(e$event_id))*1.7) else 0
+step=max(step,many*slot)
+x=gw+max(14,1+many*slot)+d*step;x[1:n]=max(x)+3
 nm=max(x)+2
-proj=a[3]=="project"
-tab=nm+max(43,max(nchar(s$scientific_name))*1.75)
-if (proj) {
-  measure_label_widths <- function() {
-    path <- tempfile(fileext=".svg")
-    svglite::svglite(path, pointsize=12)
-    on.exit({ dev.off(); unlink(path) })
-    par(family="Arial")
-    name_width <- strwidth(s$scientific_name, units="inches", cex=7/12, font=3)*25.4
-    id_width <- strwidth(id, units="inches", cex=6.2/12, font=2)*25.4
-    max(name_width+id_width)
-  }
-  # The IDs are right-aligned at tab+10. Keep at least 4 mm clear in every row.
-  tab=nm+measure_label_widths()+4-10
+measure_label_widths <- function() {
+  path <- tempfile(fileext=".svg")
+  svglite::svglite(path, pointsize=12)
+  on.exit({ dev.off(); unlink(path) })
+  par(family="Arial")
+  name_width <- strwidth(s$scientific_name, units="inches", cex=7/12, font=3)*25.4
+  id_width <- strwidth(id, units="inches", cex=6.2/12, font=2)*25.4
+  max(name_width+id_width)
 }
-W=max(245,tab+if(proj)109 else 6)
+# The IDs are right-aligned at tab+10. Keep at least 4 mm clear in every row.
+tab=nm+measure_label_widths()+4-10
+W=max(245,tab+109)
 dy=if(n<15)7 else 3.8
+if(many>1){
+ dy=max(dy,8*many)
+ for(i in which(duplicated(b)|duplicated(b,fromLast=TRUE))){
+   e$event[i]=paste(e$event[i],if(e$sequence[i]=="?") "(order unresolved)" else paste("(older to younger, position",e$sequence[i],")"))
+ }
+}
 y=31+(0:(n-1))*dy
 for(i in root:length(parid))y[i]=mean(range(y[desc(i)]))
 # Internal branches meet the midpoint of the immediate children.
 for(i in order(d,decreasing=TRUE))if(i>n)y[i]=mean(range(y[kids(i)]))
 bottom=max(y)+6
 lines=unlist(lapply(seq_len(k),function(i)strwrap(paste(e$event_id[i],e$event[i],if(nzchar(e$literature_ks[i]))paste(" | Ks",e$literature_ks[i])," | ",e$reference[i]),width=floor(W/1.6))))
-H=bottom+42-6*(!proj)+4*length(lines)+6*(legend_rows-1)
+H=bottom+42+4*length(lines)+6*(legend_rows-1)
 ink="#1F2F40";rule="#C9D6E0"
 if(.Platform$OS.type=="windows")windowsFonts(Arial=windowsFont("Arial"))
 draw=function(){
@@ -186,16 +199,23 @@ draw=function(){
  key <- factors[i]
  badge_width <- if(!is.na(key) && event_badge(key)) event_badge_width(key) else 0
  xx=left[h]+max(1.8,badge_width+.35)
+ peers=which(b==h)
+ yy_event=y[h]
+ if(length(peers)>1){
+  if(e$sequence[i]=="?"){
+   yy_event=y[h]+4*(match(i,peers)-(length(peers)+1)/2)
+   branch(xx,y[h],xx,yy_event)
+  } else xx=xx+slot*sum(as.numeric(e$sequence[peers])<as.numeric(e$sequence[i]))
+ }
  lab=e$event_id[i]
  ks=e$literature_ks[i]
- if(nzchar(ks)){
+ if(nzchar(ks) && length(peers)==1){
   full=paste(lab,"· Ks",ks)
   if(strwidth(full,cex=6.2/12,font=2)+5<x[h]-left[h]) lab=full
  }
- mark(xx,y[h],key);tx(xx+max(2,badge_width+.7),y[h]-1.32,lab,6.2,2,col=ec[typ[i]])
+ mark(xx,yy_event,key);tx(xx+max(2,badge_width+.7),yy_event-1.32,lab,6.2,2,col=ec[typ[i]])
  }
  tx(nm,y[1:n],s$scientific_name,7,3)
- if(proj){
  tx(tab+46,18,"WGDI self-comparison",7.2,2,.5)
  count=function(v)ifelse(v=="—","—",format(as.numeric(replace(v,v=="—",NA)),big.mark=",",scientific=FALSE,trim=TRUE))
  blocks=as.numeric(replace(s$syntenic_blocks,s$syntenic_blocks=="—",NA))
@@ -208,7 +228,6 @@ draw=function(){
  if(j==4)rect(xx-12,y[1:n]-1.48,xx+12,y[1:n]+1.48,col=fills[pc],border=NA)
  tx(xx,y[1:n],list(id,count(s$syntenic_blocks),count(s$syntenic_genes),p)[[j]],6.2,if(j==1)2 else 1,if(j==4).5 else 1)
  }
- }
  yy=bottom+5
  tx(5,yy,"Polyploidy events",6.5,2)
  columns <- min(4,length(legend_entries))
@@ -220,15 +239,13 @@ draw=function(){
   tx(xx+if(event_badge(key)) event_badge_width(key)+1.5 else 3,row_y,legend_entries[i])
  }
  yy=yy+6*legend_rows
- if(proj){
-  tx(5,yy,"Ploidy / origin",6.5,2)
-  for(i in seq_along(pl)){
-   xx=34+(i-1)*(W-35)/length(pl)
-   rect(xx-2,yy-1.3,xx+2,yy+1.3,col=fills[i],border=NA)
-   tx(xx+3,yy,pl[i])
-  }
-  yy=yy+6
+ tx(5,yy,"Ploidy / origin",6.5,2)
+ for(i in seq_along(pl)){
+  xx=34+(i-1)*(W-35)/length(pl)
+  rect(xx-2,yy-1.3,xx+2,yy+1.3,col=fills[i],border=NA)
+  tx(xx+3,yy,pl[i])
  }
+ yy=yy+6
  ln(yy-2)
  if(length(lines)){
   event_lines=yy+2+4*(seq_along(lines)-1)
@@ -250,9 +267,10 @@ draw=function(){
  points(47,yy+3,pch=5,col="#98652E",cex=.8)
  tx(50,yy+3,"Provisional split")
  tx(5,yy+8,"Branch lengths are schematic.")
- if(proj)tx(5,yy+12,"Syntenic genes count unique anchors.   —  unavailable.   *  literature cytotype.")
+ tx(5,yy+12,"Syntenic genes count unique anchors.   —  unavailable.   *  literature cytotype.")
  dev.off()
 }
+if (!split_output && !draft && !"--audit-only" %in% a) source(file.path(dirname(normalizePath(sub("^--file=","",grep("^--file=",commandArgs(),value=TRUE)[1]))),"route.R"),encoding="UTF-8")
 output_order <- if (draft) paste0(a[2],"_DRAFT") else
   if (split_output) paste0(a[2],"_CONFIRMED_EVENTS") else a[2]
 out=file.path(a[1],paste0(output_order,"_",a[3]))
