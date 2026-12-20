@@ -1,8 +1,8 @@
-# Plant Nuclear Phylogeny Skill · v5.0.0
+# Plant Nuclear Phylogeny Skill · v5.1.1
 
 用核基因文献为自己的植物材料构建系统发育综合树，也可以把这些材料放到 Kew 被子植物总树中，查看亲缘关系和有文献依据的多倍化事件。
 
-[下载 v5.0.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/archive/refs/tags/v5.0.0.zip) · [使用教程](docs/使用教程.md) · [Skill 说明](docs/Skill说明.md) · [更新记录](CHANGELOG.md) · [历史版本](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tags)
+[下载 v5.1.1](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/archive/refs/tags/v5.1.1.zip) · [使用教程](docs/使用教程.md) · [Skill 说明](docs/Skill说明.md) · [更新记录](CHANGELOG.md) · [历史版本](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tags)
 
 ![Kew 4.0 被子植物环形总树，左侧按目和科导航，右侧查看多倍化事件](docs/images/kew.png)
 
@@ -31,6 +31,12 @@ $plant-nuclear-phylogeny
 python -X utf8 scripts/kew_browser.py --open
 ```
 
+## 查看覆盖率和事件库
+
+点击 **数据概览**，按目、科筛选覆盖率，点击分类名直达分支。比例按去重的项目匹配种数除以本图相应范围内的已定名种数计算。公共事件库页面列出版本、更新日期、去重文献和证据分级。输入中文属名、俗名或异名可查找对应学名。[查看统计口径和名称来源](kew.md#数据概览与分类检索)
+
+12,239 个属均保留拉丁名。其中 11,948 个中文属名有资料来源，291 个音译标注为“暂译”，仅供检索和导航。可搜索“镰南芥属”或“凯塔属”试用。[查看中拉名称表](database/taxonomy.tsv)
+
 ## 从整棵树查到一篇论文
 
 按 `/` 搜索中文目名、科名、拉丁学名或事件编号。试试输入 `LUPI`，查看羽扇豆属祖先的三倍化。右栏将分支覆盖的 10 个末端与审核摘要里明确取样的材料分列，可继续查看证据、年代、Ks 和文献。点选两个物种可以比较它们到最近共同祖先的路径。
@@ -51,6 +57,7 @@ python -X utf8 scripts/kew_browser.py --open
 
 | 标签 | 内容 |
 | --- | --- |
+| [v5.1.1](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v5.1.1) | 新增全属中文导航、异名检索、项目覆盖率和事件库信息 |
 | [v5.0.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v5.0.0) | 项目树八阶段、Kew 交互总树、公共多倍化事件库。程序位于 `scripts/` |
 | [v3.0.1](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v3.0.1) | 升级前的 GitHub 原版。保留 `pipeline/`、文献扩展版和旧教程，供复现历史结果。[下载旧版](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/archive/refs/tags/v3.0.1.zip) |
 

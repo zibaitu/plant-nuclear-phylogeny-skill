@@ -28,6 +28,24 @@
 
 导航名称仅供显示和检索。64 个目的中文名参考 [APG IV 中文分类概要](https://zh.wikipedia.org/zh-cn/APG_IV_分类法)，416 个科按 [NSII 植物分类匹配服务](https://www.nsii.org.cn/2017/namesautocheck_apg.php) 的原科名字段对照，包括荚蒾科 Viburnaceae。另补[球枝木科 Tiganophytaceae](https://zh.wikipedia.org/wiki/球枝木属)。分类归属和亲缘关系沿用 Kew 4.0，不用中文名合并节点。
 
+## 数据概览与分类检索
+
+- 点击顶部“数据概览”（窄屏为柱形图标）。有项目时优先打开“项目覆盖率”，未导入项目时先显示“公共事件库”。两个页面可随时切换。
+- 可按目或科查看、筛选和点击跳转。表格按匹配数从高到低排列。分子是当前高亮范围内精确匹配的不同物种学名数，分母为本图对应分类群的已定名物种数，排除 `sp.`。全量公共树有 20,375 个末端，扣除 433 个未定种后分母为 19,942。分母为零时显示“—”。未匹配项目材料见 `project_matches.tsv`。该比例只反映项目在本图取样中的覆盖情况，无法代表该分类群全球已知物种的研究比例。
+- “全部项目”合并去重，“当前项目”使用当前清单，“指定目”只计算勾选的目。仅显示项目物种、折叠或缩放均不改变分母。分支右栏显示当前目、科或属的比例，顶部概览汇总所选项目范围。R 重绘的子集按该文件实际包含的分类群计算。
+- 公共事件库的版本和日期来自 `database/version.json` 的发布标识。每次生成页面时按公共事件表汇总 A/B 级数量，按 `references.tsv` 的 DOI 去重并标明预印本。引用条数是事件与文献之间的记录行数。只统计随包公共数据，独立于本机项目、当前分类群和事件开关。
+- 搜索支持已有中文属名、别名、部分物种俗名和历史异名。可试“玉米属”“梨果寄生属”“鲁冰花”和 `Scurrula chinensis`。同名多结果时请核对拉丁学名后点选。检索词不用于项目匹配或事件落枝。无可靠中文对应时，保留拉丁名并将音译明确标为“暂译”。
+
+### 名称来源
+
+`database/taxonomy.tsv` 按 Kew 图中实际名称建索引，覆盖全部 12,239 个属，其中 11,948 个中文属名有资料来源，291 个音译标为“暂译”。另含少量物种检索示例及 1,216 个附加检索词条。中文名称和别名供检索参考，异名处理随不同分类系统而变化，材料认定请另查原始凭证。
+
+- NSII 后的编号指向[国家标本资源共享平台的植物科属种分类系统匹配服务](https://www.nsii.org.cn/2017/namesautocheck_apg.php)的记录。主要依据刘冰的全球被子植物科属名录。常规匹配要求拉丁属名一致、科名一致且中文名唯一。保留“狭义”限定。少数科范围或拼写不同的条目单独核对，来源列附名录科名或对应属名。展示位置始终依据 Kew 原树。
+- 科界差异与拼写参考 [檀香目分类](https://www.mobot.org/mobot/research/Apweb/orders/santalalesweb2.htm)、[Keraunea 修订](https://pubmed.ncbi.nlm.nih.gov/37215999/)、[Agdestis](https://powo.science.kew.org/taxon/323287-2)、[Peltanthera](https://powo.science.kew.org/taxon/546871-1)、[Lebrunia](https://powo.science.kew.org/taxon/19358-1)、[Anthenantia](https://npgsweb.ars-grin.gov/gringlobal/taxon/taxonomygenus?id=748)、[Panphalea](https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A10379-1)、[Lechenaultia](https://npgsweb.ars-grin.gov/gringlobal/taxon/taxonomygenus?id=6595)和 [Kitaibela](https://alienplantsbelgium.myspecies.info/content/kitaibela)。另参照[坛花兰属](https://www.efloras.org/florataxon.aspx?flora_id=3&taxon_id=200100)、[高山罂粟属](https://www.iplant.cn/info/Oreomecon)和[鳞托菊](https://bkso.baidu.com/item/鳞托菊/785843)。
+- phonetic 是本版为检索与导航所作的中文音译。暂无可信名称、存在同名异物或归属有疑问时使用，标记随中文名存储。引用、取样和证据核验均使用拉丁名。更新译名前先核对来源及所属科。
+- plantlist、Liu 对应 [plantlist_data](https://github.com/helixcn/plantlist_data) 的属名表及刘冰等（2015）《中国被子植物科属概览》。WD 表示参考 [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) 的中文标签或别名，对照属名及上级分类。WD/Zea 另参考[玉蜀黍属](https://zh.wikipedia.org/wiki/玉蜀黍属)。
+- iPlant 表示参考[植物智](https://www.iplant.cn/)和《中国植物志》的中文名称或异名，例见[广寄生](https://www.iplant.cn/info/Taxillus%20chinensis?t=focn)、[番茄](https://www.iplant.cn/info/Solanum%20lycopersicum)及[拟南芥](https://www.iplant.cn/info/Arabidopsis%20thaliana)。SCBG 参考[中国科学院华南植物园](https://www.scbg.ac.cn/hx/201404/t20140421_6734605.html)对鲁冰花的介绍。
+
 ## 项目高亮
 
 每次组合执行用上面的 --project 命令，按项目清单的绝对路径记录匹配学名。同路径更新会替换该清单的旧匹配，跨项目同名仅计一次。使用稳定的项目清单路径，避免把临时样例或测试数据加入累计记录。匹配设置保存在本机 Kew 4.0 索引里。

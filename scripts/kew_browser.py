@@ -1,6 +1,8 @@
 """Reuse an audited full Kew viewer, optionally marking exact project names."""
 
 import argparse
+from collections import Counter
+from datetime import datetime
 import csv
 import hashlib
 import json
@@ -13,7 +15,7 @@ from pathlib import Path
 from contextlib import contextmanager
 
 import zipfile
-from kew_events import export_events, project_events
+from kew_events import export_events, project_events, read_rows
 from kew_public import base_tree, checked, combined, version
 
 
@@ -70,8 +72,31 @@ def replace_file(path, content):
         Path(tmp.name).unlink(missing_ok=True)
 
 
+def catalog_data():
+    """Summarize the bundled evidence independently of local overlays and filters."""
+    meta = version()
+    release, stamp = meta["release"].rsplit("-", 1)
+    refs = read_rows(checked("references.tsv"))
+    events = read_rows(checked("events.tsv"))
+    grades = Counter(row["grade"] for row in events)
+    if len(events) != meta["count"] or any(row["status"] != "confirmed" for row in events):
+        raise ValueError("Inconsistent public event catalog")
+    dois = {row["doi"].strip().lower() for row in refs}
+    preprints = {row["doi"].strip().lower() for row in refs if row["publication"] == "preprint"}
+    taxa = read_rows(checked("taxonomy.tsv"))
+    names = {row["name"]: row["zh"] for row in taxa if row["zh"]}
+    aliases = {row["name"]: row["aliases"].split("|") for row in taxa if row["aliases"]}
+    info = dict(version=release, date=datetime.strptime(stamp, "%Y%m%d").date().isoformat(),
+                kew=meta["kew"], events=len(events), grades=dict(sorted(grades.items())),
+                references=len(dois), links=len(refs), preprints=len(preprints),
+                genera=sum(" " not in name for name in names), aliases=sum(map(len, aliases.values())))
+    return dict(catalog=info, names=names, aliases=aliases)
+
+
 def render(tree):
     template = (SCRIPTS / "kew_view.html").read_text(encoding="utf-8")
+    catalog = json.dumps(catalog_data(), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    template = template.replace("/* CATALOG_DATA */", f"const publicData = {catalog};")
     data = json.dumps(tree, separators=(",", ":")).replace("<", "\\u003c")
     return template.replace("/* TREE_DATA */", f"const tree = {data};").encode("utf-8")
 

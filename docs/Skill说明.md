@@ -1,4 +1,4 @@
-# plant-nuclear-phylogeny Skill 说明 · v5.0.0
+# plant-nuclear-phylogeny Skill 说明 · v5.1.1
 
 本 Skill 将发表的**核基因物种树**综合成一棵覆盖项目目标材料的系统发育树，保留各分支的出处。可把文献支持的全基因组加倍或三倍化事件标在相应分支，并将 WGDI 自比统计与倍性信息排在项目版右侧。各团队成员可沿用同一套审核和图形模板。安装和首次运行见 [使用教程](使用教程.md)。
 
@@ -97,7 +97,7 @@ python -X utf8 scripts/check.py results Rosales project
 
 公共图中 49 个事件分布在 46 条分支，同一分支可以有多轮事件。7 个为 A 级，42 个为 B 级。A级有多项独立研究支持，B 级有直接研究支持，但范围或时间仍有推断，或主要来自单项研究。标记来自本项目的证据整理。Kew 提供底树。
 
-| 交互图标记 | 含义 | v5.0.0 公共库 |
+| 交互图标记 | 含义 | v5.1.1 公共库 |
 | --- | --- | ---: |
 | 实心方形 | WGD ×2 | 44 |
 | 实心六边形 | WGT ×3 | 5 |
@@ -112,3 +112,11 @@ python -X utf8 scripts/check.py results Rosales project
 - 项目事件看 `event_mapping.tsv` 的状态和原因，包含公共背景的列表看项目快照的 `visible_events.tsv`。若仅有清单，项目事件可以为零。
 - 公共事件查 [events.tsv](../database/events.tsv)、[evidence.tsv](../database/evidence.tsv) 和 [references.tsv](../database/references.tsv)。未上图的线索分类见 [pending.tsv](../database/pending.tsv)。
 - 阅读[总树操作规范](../kew.md)或[全局事件库维护说明](../events.md)。查看公共图无需重新搜集论文，新增项目事件仍要核对原文和后代范围。
+
+### 在 v5.1.1 查看项目覆盖率与事件库
+
+所有属均保留拉丁名。中文名带“暂译”时仅供导航，例如“凯塔属（暂译） · Keita”。可搜索“凯塔属”或 Keita。科研引用请核实原学名。
+
+1. 在搜索框输入“玉米属”，可定位玉蜀黍属（Zea）。输入“Scurrula chinensis”定位到广寄生（Taxillus chinensis）。异名只供查找，项目表仍按准确学名匹配。
+2. 先在左侧选择全部项目、当前项目或指定目。点击顶部“数据概览”，按目或科查看覆盖率。在科表中输入“檀香目”可筛选该目下各科，点击名称回到分支。覆盖率按匹配学名去重，排除未定种。只看项目物种时分母保持不变。
+3. 切换到“公共事件库”查看版本、更新时间、证据等级和去重文献。完整口径及名称来源见 [Kew 说明](../kew.md#数据概览与分类检索)。

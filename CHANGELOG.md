@@ -1,5 +1,15 @@
 # 更新记录
 
+## [5.1.1](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v5.1.1) — 2026-12-20
+
+本次发布包含 5.1.0 的全部改动。[比较 v5.0.0 与 v5.1.1](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/compare/v5.0.0...v5.1.1)
+
+- 补齐 Kew 全部 12,239 个属的中文显示名，其中 291 个标为“暂译”。同一中文名有多个候选时须核对拉丁名。原始拓扑、事件证据及项目匹配规则不变。
+
+### 5.1.0 开发记录 — 2026-12-19
+
+- 新增中文属名及检索别名、各目各科项目覆盖率和公共事件库概览。更新离线 PDF 中文字体子集。项目树流程、核基因拓扑和事件证据不变。
+
 ## [5.0.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v5.0.0) — 2026-12-19
 
 本次 GitHub 更新从 [v3.0.1](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v3.0.1) 升级。[比较两个版本](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/compare/v3.0.1...v5.0.0)
