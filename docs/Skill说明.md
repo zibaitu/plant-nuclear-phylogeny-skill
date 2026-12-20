@@ -1,4 +1,4 @@
-# plant-nuclear-phylogeny Skill 说明 · v5.1.1
+# plant-nuclear-phylogeny Skill 说明 · v5.2.0
 
 本 Skill 将发表的**核基因物种树**综合成一棵覆盖项目目标材料的系统发育树，保留各分支的出处。可把文献支持的全基因组加倍或三倍化事件标在相应分支，并将 WGDI 自比统计与倍性信息排在项目版右侧。各团队成员可沿用同一套审核和图形模板。安装和首次运行见 [使用教程](使用教程.md)。
 
@@ -60,6 +60,7 @@
 | 三张基础审核表 | `papers.tsv` 记录文献及状态，`coverage.tsv` 记录逐种直接覆盖，`evidence.tsv` 用完整后代 ID 集合或事件编号指向资料及采纳理由 |
 | 五张详审表 | `reading.tsv`、`figures.tsv`、`searches.tsv`、`nodes.tsv`、`conflicts.tsv`。备齐上述六个文件后，正式审查入口为缺少的详审表写入表头 |
 | 可选记录 | `replacements.tsv` 保存替代证据的裁决。`tentative.txt` 标暂定节点供复核，保留待定节点的草稿须注明状态 |
+| 续跑与验图 | `project_state.json` 保存八阶段、下一项、核对过的覆盖数、输入与输出指纹。`project_render.tsv` 绑定绘图输入和图件。`blocked.tsv` 由执行者记录受阻原因 |
 | 自动生成的进度表 | `page_index.tsv` 提供 PDF 页码导航，`species_reading.tsv` 汇总逐种直接采样和精读，`audit_gaps.tsv` 和 `work_queue.tsv` 列缺口，`event_audit.tsv` 列事件审查状态，`audit_mode.txt` 保存选定的验收方式 |
 | 论文正文归档 | 下载并核验通过的正文 PDF 存放在本次建树结果目录的 `pdf` 子文件夹。下载受限或通过网页核阅的记录见 `papers.tsv` |
 | 交付 | `目名_project.pdf`、`目名_project.svg`，以及由执行者整理的 `review.md` |
@@ -70,9 +71,7 @@
 
 ```powershell
 python -X utf8 scripts/index_papers.py results results/pdf
-Rscript --vanilla scripts/plot.R results Rosales project --audit-only
-Rscript --vanilla scripts/plot.R results Rosales project
-python -X utf8 scripts/check.py results Rosales project
+python -X utf8 scripts/project.py results Rosales
 ```
 
 `index_papers.py` 提取页级导航信息。`plot.R` 和 `review.R` 检查输入、来源登记、覆盖、拓扑冲突及事件映射，随后绘图。`check.py` 检查树末端、项目表格的同一行内容、事件清单和 PDF 文字边界。实际文献检索、全文精读、图像判读、定枝裁决、图面检查和 `review.md` 由调用 Skill 的 AI 或执行者完成。
@@ -85,7 +84,11 @@ python -X utf8 scripts/check.py results Rosales project
 | 树通过，事件经补检仍待核 | 由用户在两种方式中选择。`joint` 等事件一并通过后出正式文件。`split` 先出树和已核实事件，文件名加 `_CONFIRMED_EVENTS`，缺口留在 `event_audit.tsv`。补证后重审并重画 |
 | 树仍有证据缺口 | 继续处理 `work_queue.tsv` 的可执行任务。确实受阻时保留核查记录和恢复条件。用户明确需要预览时可出 `_DRAFT` |
 
-命令行选择时给 `plot.R` 末尾加 `--audit-mode=joint` 或 `--audit-mode=split`。若实际生成 `Rosales_CONFIRMED_EVENTS_project.svg`，就以 `Rosales_CONFIRMED_EVENTS` 作为 `check.py` 的目名参数。中断后先打开上次结果目录，沿用已核实的文献和节点记录，重跑 `--audit-only`。程序从证据表生成待办，补齐源记录后自然销项。
+命令行明确选择时给 `project.py` 加 `--audit-mode=joint` 或 `--audit-mode=split`。命令会记住选择并自动匹配验图文件名。聊天中执行者用 `--through 6` 审查、`--through 7` 绘图、去掉该参数验图，按阶段播报并自动衔接。`--workflow both` 记录组合选择，Kew 仍由调用者另行执行。
+
+中断后使用原结果目录重跑同一命令。`running` 说明程序在执行或上次中断。`work` 时按 `next_task` 补查，每批补证后立即重跑。`blocked.tsv` 用制表符分隔，表头依次为 `kind`、`key`、`tried`、`reason`、`resume_when`。复制待办种类和编号，写明已试来源、阻碍和恢复条件。完整登记后程序优先列出其他任务，受阻证据仍须验收。新线索到位时移除对应受阻记录。`blocked` 和 `choice` 分别表示可执行待办已用尽和需要决定事件验收方式。退出码 2 提示仍有工作，1 提示运行错误，0 表示本次命令成功。最终进度以状态文件为准。
+
+`ready` 表示可以绘图，`rendered` 表示图在 `.project-preview` 等待检查。图件在临时目录验图，通过后写入结果目录。`review` 时核实原文和图面后更新 `review.md`，执行 `python -X utf8 scripts/project.py results Rosales --finish`。只有 `complete` 代表执行者已确认全流程，`partial` 仍有待核事件。脚本只能核对记录与文件变化，实际精读和视觉复核由执行者负责。旧图可能保留，只交付当前 `outputs` 中的文件。新证据或改图会触发重新检查。
 
 完整流程是否能正式验收取决于材料身份、可取得的核基因全文、原图取样及研究间的一致性。新数据加入时，先复核受影响的物种、分支或事件，再出新版图。模拟出图成功证明环境与脚本可用。正式验收还要求项目证据和图形分别通过。
 
@@ -113,7 +116,7 @@ python -X utf8 scripts/check.py results Rosales project
 - 公共事件查 [events.tsv](../database/events.tsv)、[evidence.tsv](../database/evidence.tsv) 和 [references.tsv](../database/references.tsv)。未上图的线索分类见 [pending.tsv](../database/pending.tsv)。
 - 阅读[总树操作规范](../kew.md)或[全局事件库维护说明](../events.md)。查看公共图无需重新搜集论文，新增项目事件仍要核对原文和后代范围。
 
-### 在 v5.1.1 查看项目覆盖率与事件库
+### 查看项目覆盖率与事件库
 
 所有属均保留拉丁名。中文名带“暂译”时仅供导航，例如“凯塔属（暂译） · Keita”。可搜索“凯塔属”或 Keita。科研引用请核实原学名。
 

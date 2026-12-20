@@ -10,6 +10,7 @@ if(file.exists(file.path(template,"render.R")) && identical(fingerprint,readLine
  setwd(out)
  out=paste0(a[2],"_project")
  source(file.path(template,"render.R"),encoding="UTF-8")
+ record_render(paste0(a[2],"_project"))
  quit(save="no")
 }
 message("Adaptive layout")

@@ -1,8 +1,8 @@
-# Plant Nuclear Phylogeny Skill · v5.1.1
+# Plant Nuclear Phylogeny Skill · v5.2.0
 
 用核基因文献为自己的植物材料构建系统发育综合树，也可以把这些材料放到 Kew 被子植物总树中，查看亲缘关系和有文献依据的多倍化事件。
 
-[下载 v5.1.1](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/archive/refs/tags/v5.1.1.zip) · [使用教程](docs/使用教程.md) · [Skill 说明](docs/Skill说明.md) · [更新记录](CHANGELOG.md) · [历史版本](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tags)
+[下载 v5.2.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/archive/refs/tags/v5.2.0.zip) · [使用教程](docs/使用教程.md) · [Skill 说明](docs/Skill说明.md) · [更新记录](CHANGELOG.md) · [历史版本](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tags)
 
 ![Kew 4.0 被子植物环形总树，左侧按目和科导航，右侧查看多倍化事件](docs/images/kew.png)
 
@@ -49,6 +49,8 @@ python -X utf8 scripts/kew_browser.py --open
 
 项目树只保留项目清单内的材料。每个目标种至少要有一篇完成精读且直接取样的核基因原树论文。逐图核对取样、支持度与冲突，再整合分支和多倍化事件。证据不足的关系保留多叉。右侧可列出 WGDI 自比统计、文献倍性或染色体数，缺失项显示为 `—`。
 
+**断点续跑**　v5.2.0 使用 `scripts/project.py`。同一结果目录保存八阶段进度、待补证据和本轮输出。调用 Skill 的 AI 每批补证后复审，遇到受阻论文时继续其他任务。中断后指定原结果目录即可恢复。程序自动验图后还需执行者核对原文、拓扑与图面。[查看续跑说明](docs/Skill说明.md#五验收暂停和续跑)
+
 ![五个模拟材料的项目树](examples/Demo/Demo_project.svg)
 
 [演示输入](examples/Demo) · [演示 PDF](examples/Demo/Demo_project.pdf) 中的材料、事件和数值均为模拟数据。运行演示、正式审查和续跑步骤见[使用教程](docs/使用教程.md)。
@@ -57,11 +59,12 @@ python -X utf8 scripts/kew_browser.py --open
 
 | 标签 | 内容 |
 | --- | --- |
+| [v5.2.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v5.2.0) | 项目树断点续跑、逐批复审、受阻项跟踪与本轮图件核验 |
 | [v5.1.1](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v5.1.1) | 新增全属中文导航、异名检索、项目覆盖率和事件库信息 |
 | [v5.0.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v5.0.0) | 项目树八阶段、Kew 交互总树、公共多倍化事件库。程序位于 `scripts/` |
 | [v3.0.1](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v3.0.1) | 升级前的 GitHub 原版。保留 `pipeline/`、文献扩展版和旧教程，供复现历史结果。[下载旧版](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/archive/refs/tags/v3.0.1.zip) |
 
-请分目录解压两个版本，复现时使用对应版本的说明。新版不再提供文献扩展版。项目树和 Kew 总树各自保留自己的取样范围。
+请将不同版本分别解压到独立目录，复现时使用对应版本的说明。新版不再提供文献扩展版。项目树和 Kew 总树各自保留自己的取样范围。
 
 [执行规范](SKILL.md) · [Kew 操作与引用](kew.md) · [事件库维护](events.md) · [贡献说明](CONTRIBUTING.md)
 

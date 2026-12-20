@@ -1,5 +1,13 @@
 # 更新记录
 
+## [5.2.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v5.2.0) — 2026-12-20
+
+[比较 v5.1.1 与 v5.2.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/compare/v5.1.1...v5.2.0)
+
+- 新增项目树八阶段进度、按证据续跑、逐批复审、受阻项记录及分开验收后的跟进。
+- 内部节点、逐种覆盖、文献元数据及替代证据缺口进入待办。绘图前核对输入，验图后记录本轮文件，区分自动检查与执行者复核。
+- 沿用 v5.1.1 的 Kew 公共库及事件，无需更新本机项目库。
+
 ## [5.1.1](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v5.1.1) — 2026-12-20
 
 本次发布包含 5.1.0 的全部改动。[比较 v5.0.0 与 v5.1.1](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/compare/v5.0.0...v5.1.1)

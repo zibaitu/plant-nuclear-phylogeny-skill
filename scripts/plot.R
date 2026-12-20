@@ -1,5 +1,25 @@
 a=commandArgs(TRUE)
 if (length(a) < 3 || a[3] != "project") stop("Use plot.R for project trees and kew.R for Kew trees.")
+# Invalidate prior results before any input or dependency check.
+managed <- !("--draft" %in% a || ("--example" %in% a && a[2]=="Demo" && !"--audit-only" %in% a))
+result_dir <- normalizePath(a[1],mustWork=TRUE)
+manifest <- file.path(result_dir,"project_render.tsv")
+queue_file <- file.path(result_dir,"work_queue.tsv")
+if (managed) {
+  writeLines("pending",manifest)
+  writeLines("event_id\tevent\treference\tstatus\treason",file.path(result_dir,"event_audit.tsv"))
+  writeLines(c("stage\tkind\tkey\ttask\tscope","6\taudit\tinput\tAudit interrupted or invalid input. Check R diagnostic.\ttree"),queue_file)
+}
+record_render <- function(prefix) {
+  if (!managed) return(invisible(NULL))
+  inputs <- c("tree.nwk","species.tsv","events.tsv","papers.tsv","coverage.tsv","evidence.tsv",
+              "reading.tsv","figures.tsv","searches.tsv","nodes.tsv","conflicts.tsv",
+              "replacements.tsv","tentative.txt","audit_mode.txt","event_audit.tsv")
+  files <- c(inputs,paste0(prefix,c(".pdf",".svg")))
+  hashes <- unname(tools::md5sum(file.path(result_dir,files)))
+  stopifnot(!anyNA(tail(hashes,2)))
+  writeLines(paste(files,ifelse(is.na(hashes),"-",hashes),sep="\t"),manifest)
+}
 library(ape)
 script_path <- sub("^--file=", "", grep("^--file=", commandArgs(), value=TRUE)[1])
 source(file.path(dirname(normalizePath(script_path)), "event_markers.R"), encoding="UTF-8")
@@ -91,8 +111,14 @@ if (!demo) {
     if (file.exists(mode_file)) trimws(readLines(mode_file,encoding="UTF-8")) else character()
   stopifnot(length(mode)<=1L, all(mode %in% c("joint","split")))
   result <- review_literature()
-  if (result$tree_ready)
-    audit(result$pending,result$deferred_papers)
+  if (result$tree_ready) {
+    tryCatch(audit(result$pending,result$deferred_papers),error=function(err) {
+      msg <- gsub("[\r\n\t]+"," ",conditionMessage(err))
+      cat("6\taudit\tevidence\t",msg,"\ttree\n",sep="",file=queue_file,append=TRUE)
+      cat("audit\tevidence\t",msg,"\ttree\n",sep="",file=file.path(result_dir,"audit_gaps.tsv"),append=TRUE)
+      stop(err)
+    })
+  }
   if (length(mode_arg)) writeLines(mode,mode_file)
   if (!result$full_ready && !(draft && "--preview-only" %in% a)) {
     if (!result$tree_ready)
@@ -276,4 +302,5 @@ output_order <- if (draft) paste0(a[2],"_DRAFT") else
 out=file.path(a[1],paste0(output_order,"_",a[3]))
 cairo_pdf(paste0(out,".pdf"),width=W/25.4,height=H/25.4,pointsize=12);draw()
 svglite::svglite(paste0(out,".svg"),width=W/25.4,height=H/25.4,pointsize=12);draw()
+record_render(basename(out))
 cat(n,k,"tips/events\n")

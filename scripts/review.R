@@ -19,6 +19,11 @@ review_literature <- function() {
   complete <- function(row) nrow(row)>0 && all(nzchar(as.matrix(row)))
   papers <- readtab("papers.tsv")
   coverage <- readtab("coverage.tsv")
+  evidence <- readtab("evidence.tsv")
+  valid_refs <- function(value) {
+    refs <- parts(value)
+    length(refs)>0 && all(nzchar(refs)) && all(refs %in% reviewed)
+  }
   reading <- table_for("reading.tsv", c("paper","source","methods","results","limitations","figures","supplement","decision"))
   figures <- table_for("figures.tsv", c("paper","figure","location","basis","action","reason","newick"))
   searches <- table_for("searches.tsv", c("key","round","database","date","query","result"))
@@ -26,7 +31,27 @@ review_literature <- function() {
   resolutions <- table_for("conflicts.tsv", c("key","reason","refs","decision"))
   reviewed <- papers$id[papers$status=="reviewed"]
   for (paper in papers$id[papers$status=="pending"]) flag("paper",paper,"Retrieve or document replacement")
-  for (code in coverage$id[coverage$status!="direct"]) flag("coverage",code,"Verify direct nuclear sampling")
+  if (!nrow(papers)) flag("paper","papers.tsv","Supply reviewed sources")
+  bad <- !papers$status %in% c("pending","reviewed","excluded","replaced") |
+         !nzchar(trimws(papers$source)) | !nzchar(trimws(papers$notes)) |
+         !nzchar(trimws(papers$id)) | duplicated(papers$id)
+  for (paper in papers$id[bad]) flag("metadata",paper,"Check unique paper ID, source, status and notes")
+  replaced <- papers$id[papers$status=="replaced"]
+  if (length(replaced)) {
+    alternatives <- if (file.exists(file.path(a[1],"replacements.tsv")))
+      table_for("replacements.tsv",c("original","question","refs","outcome","reason")) else data.frame()
+    for (paper in replaced) {
+      rows <- alternatives[alternatives$original==paper,,drop=FALSE]
+      if (!complete(rows) || !all(rows$outcome=="full") || !all(vapply(rows$refs,valid_refs,logical(1))))
+        flag("replacement",paper,"Verify full replacement, reviewed references and reasons in replacements.tsv")
+    }
+  }
+  for (code in union(id,coverage$id)) {
+    row <- coverage[coverage$id==code,,drop=FALSE]
+    if (!code %in% id || nrow(row)!=1L || row$status!="direct" ||
+        !nzchar(trimws(row$search)) || !valid_refs(row$refs))
+      flag("coverage",code,"Verify unique direct nuclear sampling, search and reviewed references")
+  }
   for (paper in reviewed) {
     row <- reading[reading$paper==paper,,drop=FALSE]
     if (nrow(row)!=1 || !complete(row) || row$decision!="done" || row$supplement=="pending") {
@@ -123,7 +148,13 @@ review_literature <- function() {
   }
   for (target in unique(searches$key[tolower(searches$result)=="new"]))
     flag("search",target,"Follow new lead and record disposition")
-  evidence <- readtab("evidence.tsv")
+  for (node in root:length(parid)) {
+    key <- key_of(id[desc(node)])
+    row <- evidence[evidence$key==key,c("key","refs","figure","decision"),drop=FALSE]
+    if (!nrow(row) || !all(nzchar(trimws(as.matrix(row)))) ||
+        !all(vapply(row$refs,valid_refs,logical(1))))
+      flag("node-evidence",key,"Document internal node in evidence.tsv with reviewed refs, figure and decision")
+  }
   event_evidence <- evidence[evidence$key %in% e$event_id,,drop=FALSE]
   refs_used <- function(refs) unique(unlist(lapply(refs,parts)))
   tree_refs <- c(coverage$refs, evidence$refs[!evidence$key %in% e$event_id],
@@ -160,8 +191,8 @@ review_literature <- function() {
     paste(unique(paste(gaps$key[gaps_for_event],gaps$task[gaps_for_event],sep=": ")),collapse=" | ")
   },character(1))
   write.table(event_audit,file.path(a[1],"event_audit.tsv"),sep="\t",quote=FALSE,row.names=FALSE,fileEncoding="UTF-8")
-  stages <- c(search=1,paper=1,coverage=2,sampling=2,reading=3,figure=3,tree=3,
-              "species-reading"=3,"node-search"=4,node=4,tentative=4,event=5,conflict=6)
+  stages <- c(search=1,paper=1,metadata=1,replacement=1,coverage=2,sampling=2,reading=3,figure=3,tree=3,
+              "species-reading"=3,"node-search"=4,node=4,tentative=4,event=5,conflict=6,"node-evidence"=6)
   queue <- data.frame(stage=unname(stages[gaps$kind]),gaps)
   write.table(queue[order(queue$stage),],file.path(a[1],"work_queue.tsv"),
               sep="\t",quote=FALSE,row.names=FALSE,fileEncoding="UTF-8")
