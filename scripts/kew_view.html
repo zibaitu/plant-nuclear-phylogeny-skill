@@ -109,6 +109,23 @@ details div{max-height:235px;overflow:auto}
 #right .item:focus-visible span,#right .item:hover span{white-space:normal}
 #right #homeButton{padding:2px 5px}
 @media(max-width:400px){.brand h1{font-size:13px}#right .title{font-size:13px}}
+#rows [data-ancestor]{cursor:pointer}
+#rows [data-ancestor]:hover circle:nth-of-type(2){stroke-width:3;fill:#fff2c8}
+#ancestorCard{font-variant-numeric:tabular-nums;line-height:1.55}
+#ancestorCard .nodeActions{display:flex;justify-content:space-between;gap:5px}
+#ancestorCard h2{font-size:16px;line-height:1.5;margin:14px 0 1px}
+#ancestorCard h3{font-size:13px;border-top:1px solid var(--line);padding-top:12px;margin:14px 0 8px}
+#ancestorCard p{margin:6px 0}
+.nodeMetrics{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:10px 0;margin:11px 0 6px;background:var(--pale);border-radius:9px}
+.nodeMetrics b{display:block;color:var(--green);font-size:15px;font-weight:600}
+.nodeSide{border-left:3px solid var(--green);padding:4px 9px;margin:6px 0;background:#f0f7f2;border-radius:0 7px 7px 0}
+.nodeSide b,.nodePair b{color:var(--green);font-weight:600}
+.nodeSide em{color:var(--muted);font-size:12px}
+.sideB{background:#f0f5fb;border-color:#3564af}
+.sideB b{color:#3564af}
+.nodePair{display:flex;justify-content:space-between;gap:5px;padding:3px 0}
+#facts .ancestorLink{color:#725111;border-color:#dbc692;background:#fff9e8;font-weight:600}
+#facts .ancestorLink:hover{background:#f8edce}
 #right h3.flex{margin-bottom:5px}
 
 @media(max-width:1160px){#left{width:222px}#right{width:264px}header{gap:12px}.brand{width:200px}section{padding:12px}#hint{display:none}}
@@ -568,9 +585,9 @@ function partitionEvents(tips){
  shared.sort((a,b)=>b.names.length-a.names.length||(a.slot??0)-(b.slot??0));
  return {shared,local,partial};
 }
-function showContext(e,label){
+function showContext(e,label,backTo=refreshInfo){
  showEvidence(e);
- const back=button(facts,'← 返回当前视图',()=>{refreshInfo();render();},'outline');
+ const back=button(facts,'← 返回当前视图',()=>{backTo();render();},'outline');
  facts.prepend(back);
  const note=add(facts,'p',label);
  note.className='contextNote';
@@ -1078,7 +1095,7 @@ function render(center=-1){
  byId('overview').setAttribute('aria-pressed',String(!canvas.hidden));
  byId('branches').setAttribute('aria-pressed',String(canvas.hidden));
  byId('zoom').textContent=Math.round(zoom*100)+'%';
- byId('hint').textContent=canvas.hidden?'点击圆点折叠 · 点击三角展开':'点击目名进入分支 · 滚轮缩放 · 拖动平移';
+ byId('hint').textContent=canvas.hidden?(ancestor>=0?'点击金色节点查看共同祖先':'点击圆点折叠 · 点击三角展开'):'点击目名进入分支 · 滚轮缩放 · 拖动平移';
  statusLine.textContent=focus?focus.id+' · '+focus.name:selected>=0?tree.names[selected]:'';
  if(canvas.hidden)buildTree(center);
  else draw();
@@ -1165,6 +1182,7 @@ canvas.onwheel=e=>{
 };
 for(const surface of [canvas,rows])surface.onclick=ev=>{
  if(surface===canvas&&moved)return;
+ if(ev.target.closest('[data-ancestor]'))return ancestorInfo();
  const b=ev.target.closest('[data-event],[data-sector],[data-tip],[data-node]');
  if(!b)return;
  const d=b.dataset;
@@ -1429,17 +1447,136 @@ function compare(a,b){
  byId('compareName').textContent='A · '+tree.names[a]+'　/　B · '+tree.names[b];
  comparisonInfo();render(ancestor);
 }
+// Node evidence is keyed by the complete tree even in a separately pruned file.
+function ancestorName(i,id){
+ if(id===20375)return ['被子植物','Angiosperms'];
+ if(id===20376)return ['除无油樟目外的被子植物','Angiosperms excluding Amborellales'];
+ const tips=all.slice(first[i],last[i]+1);
+ for(const key of ['genus','family','order']){
+  const name=tree[key][tips[0]];
+  if(tips.every(t=>tree[key][t]===name)){
+   const part=count!==20375||tree[key].filter(v=>v===name).length!==tips.length;
+   return [(commonNames[name]||name)+(part?'内的分支':''),name];
+  }
+ }
+ return ['跨目分支','Clade spanning '+new Set(tips.map(t=>tree.order[t])).size+' orders'];
+}
+function sideLabel(node,tip){
+ if(node<count)return tree.names[node];
+ const tips=all.slice(first[node],last[node]+1);
+ for(const key of levels){
+  const n=new Set(tips.map(t=>tree[key][t])).size;
+  if(n===1)continue;
+  const parent=levels[levels.indexOf(key)-1];
+  const label=parent?describe(tree[parent][tip]):describe(tree[key][tip]);
+  return label+(parent?' 内的 '+number(n)+' '+captions[key]:' 等 '+number(n)+' 目');
+ }
+ return describe(tree.genus[tip])+' 内的分支';
+}
+function ancestorInfo(){
+ if(ancestor<0||partner<0)return;
+ dismissHint();
+ openFacts();
+ const card=add(facts,'div');
+ card.id='ancestorCard';
+ const [id,lpp,young,old,overlap]=publicData.nodes[ancestor];
+ const [title,latin]=ancestorName(ancestor,id);
+ const tips=all.slice(first[ancestor],last[ancestor]+1);
+ const counts=levels.map(k=>new Set(tips.map(i=>tree[k][i])).size);
+ const named=tips.filter(t=>!tree.names[t].endsWith(' sp.')).length;
+ byId('eventKey').textContent='最近共同祖先';
+ byId('grade').textContent='Kew 4.0 · 全树节点 '+id;
+ const actions=add(card,'div');actions.className='nodeActions';
+ button(actions,'← 返回比较',comparisonInfo,'outline');
+ button(actions,'定位到树上',()=>jumpTo(ancestor),'outline');
+ add(card,'h2',title);
+ add(card,'small',latin);
+ const metrics=add(card,'div');metrics.className='nodeMetrics';
+ for(const [i,v] of [...counts,named].entries()){
+  const cell=add(metrics,'div');
+  add(cell,'b',number(v));
+  add(cell,'small',['目','科','属','已定名种'][i]);
+ }
+ const basis=count===20375?'完整树':'本文件子树';
+ add(card,'small',basis+'共 '+number(tips.length)+' 个末端，含 '+number(tips.length-named)+' 个未定种。项目匹配 '+number(tips.filter(t=>project.has(t)).length)+' 个。');
+ const section=text=>add(card,'h3',text);
+ const note=text=>add(card,'p',text).className='muted';
+ const pair=(label,value)=>{
+  const row=add(card,'div');row.className='nodePair';
+  add(row,'span',label);add(row,'b',value);
+ };
+ section('分化出的两条谱系');
+ for(const [letter,t] of [['A',selected],['B',partner]]){
+  const side=kids[ancestor].find(k=>contains(k,t));
+  const item=add(card,'div');item.className='nodeSide side'+letter;
+  add(item,'b',letter+' · '+number(last[side]-first[side]+1)+' 个末端');
+  add(item,'div',sideLabel(side,t));
+  if(side>=count)add(item,'em',tree.names[t]);
+ }
+ const [a,b]=kids[ancestor];
+ for(const key of levels){
+  if(counts[levels.indexOf(key)]<2)continue;
+  const side=n=>new Set(tree[key].slice(first[n],last[n]+1));
+  const sideB=side(b);
+  const shared=[...side(a)].filter(name=>sideB.has(name));
+  if(shared.length)note('两侧均有'+(commonNames[shared[0]]||shared[0])+(shared.length>1?'等 '+shared.length+' 个分类群':'')+'的样本，汇总时按名称去重。');
+  break;
+ }
+ section('核基因分支支持');
+ pair('局部后验概率 LPP',lpp==null?'原树未标注':String(lpp));
+ note('Angiosperms353 · 加权 ASTRAL。取自 Kew 原树对应节点的入枝，未对剪枝结果重算。');
+ section('分化时间 · 距今百万年');
+ if(young!=null){
+  pair('年轻校准方案',young.toFixed(2)+' Ma');
+  pair('古老校准方案',old.toFixed(2)+' Ma');
+  note('Zuntini 等（2024）将被子植物冠群年龄上限分别设为 154 和 247 Ma。两套结果代表不同校准方案。');
+  const sampled=[selected,partner].map(t=>publicData.datedTips.includes(t));
+  const match=sampled.every(Boolean)?'A、B 均有取样':sampled[0]?'仅 A 有取样':sampled[1]?'仅 B 有取样':'A、B 均未直接取样';
+  note('此分叉与定年树共有 '+number(overlap)+' 个匹配末端。'+match+(sampled.every(Boolean)?'。':'，仅作谱系参考。'));
+  pair('置信区间','来源未提供');
+ }else note('没有满足两侧取样与分叉匹配条件的定年。分化时间和置信区间暂缺。');
+ section('祖先路径上的多倍化事件');
+ const events=[...new Set([...eventContext(selected),...eventContext(partner)])]
+   .filter(e=>path.has(e.node)&&pathB.has(e.node))
+   .sort((a,b)=>b.names.length-a.names.length||(a.slot??0)-(b.slot??0));
+ if(!events.length)note('当前筛选下暂无匹配记录，仍可能存在未收录事件。');
+ for(const e of events){
+  const location=e.node===ancestor?'通向该祖先的分支':'更早祖先的分支';
+  add(card,'small',location);
+  eventButton(card,e,()=>showContext(e,location+' · 谱系推断',ancestorInfo));
+ }
+ note('按已启用的事件与全树入枝统计。祖先倍性暂缺，不能从事件次数直接推算。');
+ section('数据与文献');
+ for(const [label,url] of [
+  ['Kew 4.0 · 核基因树与方法','https://treeoflife.kew.org/methods'],
+  ['Kew 4.0 · 原始数据','https://treeoflife.kew.org/data-access'],
+  ['Zuntini 等（2024）· Nature','https://doi.org/10.1038/s41586-024-07324-0'],
+  ['两套定年树 · Zenodo','https://doi.org/10.5281/zenodo.10778207']
+ ]){
+  const link=add(card,'a',label+' ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+ }
+ if(count!==20375)note('统计限本文件。支持和定年取自完整树对应分叉，可能包含未显示的谱系。');
+ button(card,'← 返回双物种比较',comparisonInfo,'outline');
+ right.scrollTop=0;
+}
+
+
 function comparisonInfo(){
  openFacts();
  byId('eventKey').textContent='双物种比较';
- byId('grade').textContent='最近共同祖先 · 节点 '+ancestor;
+ byId('grade').textContent='最近共同祖先 · 全树节点 '+publicData.nodes[ancestor][0];
  for(const [t,f,c] of [[selected,'A','#08765a'],[partner,'B','#3564af']]){
   const name=add(facts,'h3',f+'　'+tree.names[t]);name.style.color=c;
   add(facts,'p',tree.order[t]+' › '+tree.family[t]+' › '+describe(tree.genus[t])).className='muted';
  }
- add(facts,'p','该祖先在完整 Kew 树上有 '+number(last[ancestor]-first[ancestor]+1)+' 个后代末端。');
+ add(facts,'p','该祖先在'+(count===20375?'完整 Kew 树':'当前子树')+'上有 '+number(last[ancestor]-first[ancestor]+1)+' 个后代末端。');
  const actions=add(facts,'div');actions.className='flex';
- for(const [title,i] of [['定位 A',selected],['共同祖先',ancestor],['定位 B',partner]])button(actions,title,()=>jumpTo(i),'outline');
+ for(const [title,i] of [['定位 A',selected],['共同祖先',ancestor],['定位 B',partner]]){
+  if(i===ancestor){
+   const link=button(actions,title,()=>{jumpTo(i);ancestorInfo();},'outline ancestorLink');
+   link.title='定位并查看共同祖先信息';
+  }else button(actions,title,()=>jumpTo(i),'outline');
+ }
  const events=[...new Set([...eventContext(selected),...eventContext(partner)])];
  for(const [label,a,b] of [['两者共有',true,true],['仅 A 路径',true,false],['仅 B 路径',false,true]]){
   add(facts,'h3',label+' · 事件');
@@ -1451,7 +1588,8 @@ function comparisonInfo(){
  button(facts,'退出比较',()=>{cancelCompare();choose(selected);},'outline');
 }
 function refreshInfo(){
- if(partner>=0)comparisonInfo();
+ if(partner>=0&&byId('ancestorCard'))ancestorInfo();
+ else if(partner>=0)comparisonInfo();
  else if(selected>=0)showTip(selected);
  else summary();
 }
@@ -1494,7 +1632,7 @@ function fold(i){
  paint();
 }
 function nodeSymbol(i,x,y){
- if(i===ancestor)return '<g data-branch="'+i+'" transform="translate('+x+' '+y+')"><title>最近共同祖先 · '+i+'</title><circle r="7" stroke="#976914" fill="white" stroke-width="2"/><circle r="3.5" fill="#b88420"/></g>';
+ if(i===ancestor)return '<g data-ancestor="" data-branch="'+i+'" transform="translate('+x+' '+y+')"><circle r="11" fill="transparent"/><circle r="7" stroke="#976914" fill="white" stroke-width="2"/><circle r="3.5" fill="#b88420"/></g>';
  if(pinned(i))return '';
  return '<g data-node="'+i+'" transform="translate('+x+' '+y+')"><title>折叠 '+number(sizes[i])+' 个末端</title><circle r="8" fill="transparent"/><circle r="3.5" fill="white" stroke="#749289" stroke-width="1.4"/></g>';
 }
@@ -1607,6 +1745,7 @@ function describeBranch(node,sector){
   common.push(describe(label));
  }
  const title=sector?describe(tree[sector.rank][sector.i]):node<count?tree.names[node]:common.at(-1)||'跨目分支';
+ if(node===ancestor&&!sector)add(bubble,'strong','最近共同祖先 · 点击查看详情');
  add(bubble,'strong',title);
  const labels=common.filter(label=>label!==title);
  if(labels.length)add(bubble,'div',labels.join(' › '));
@@ -1769,7 +1908,7 @@ const identity=JSON.stringify([tree.publicVersion,count,tree.names[0],tree.names
 function saveView(){
  try{
   localStorage.setItem(stateKey,JSON.stringify({identity,modeKey,chosen:[...chosen],boxes:eventBoxes.map(b=>b.checked),
-   scope,only,selected,partner,focus:tree.events?.indexOf(focus)??-1,auto,folded:[...folded],expanded:[...expanded],
+   scope,only,selected,partner,nodeCard:!!byId('ancestorCard'),focus:tree.events?.indexOf(focus)??-1,auto,folded:[...folded],expanded:[...expanded],
    branch:canvas.hidden,zoom,panX,panY,top:detail.scrollTop,left:detail.scrollLeft,nav:byId('taxonomy').scrollTop,
    showLeft:!left.hidden,showRight:!right.hidden}));
  }catch{byId('hint').textContent='浏览器未允许保存查看位置';}
@@ -1785,11 +1924,11 @@ function restoreView(){
   }
   eventBoxes.forEach((b,i)=>b.checked=!!s.boxes[i]);
   setHighlights(s.modeKey);
-  if(s.partner>=0)compare(s.selected,s.partner);
+  if(s.partner>=0){compare(s.selected,s.partner);if(s.nodeCard)ancestorInfo();}
   else if(s.focus>=0&&enabledEvents().includes(tree.events[s.focus]))focusEvent(tree.events[s.focus]);
   else filter(s.scope,s.selected,s.only,s.branch);
   switchMode(s.branch);
-  panels(!compact()&&s.showLeft,!compact()&&s.showRight);
+  panels(!compact()&&s.showLeft,(!compact()||s.nodeCard)&&s.showRight);
   auto=s.auto;
   for(const i of s.folded)folded.add(i);
   for(const i of s.expanded)expanded.add(i);

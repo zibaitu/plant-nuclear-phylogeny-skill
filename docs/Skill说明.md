@@ -1,4 +1,4 @@
-# plant-nuclear-phylogeny Skill 说明 · v5.2.0
+# plant-nuclear-phylogeny Skill 说明 · v5.3.0
 
 本 Skill 将发表的**核基因物种树**综合成一棵覆盖项目目标材料的系统发育树，保留各分支的出处。可把文献支持的全基因组加倍或三倍化事件标在相应分支，并将 WGDI 自比统计与倍性信息排在项目版右侧。各团队成员可沿用同一套审核和图形模板。安装和首次运行见 [使用教程](使用教程.md)。
 
@@ -115,6 +115,10 @@ python -X utf8 scripts/project.py results Rosales
 - 项目事件看 `event_mapping.tsv` 的状态和原因，包含公共背景的列表看项目快照的 `visible_events.tsv`。若仅有清单，项目事件可以为零。
 - 公共事件查 [events.tsv](../database/events.tsv)、[evidence.tsv](../database/evidence.tsv) 和 [references.tsv](../database/references.tsv)。未上图的线索分类见 [pending.tsv](../database/pending.tsv)。
 - 阅读[总树操作规范](../kew.md)或[全局事件库维护说明](../events.md)。查看公共图无需重新搜集论文，新增项目事件仍要核对原文和后代范围。
+
+### 查看共同祖先
+
+先搜索 `Brasenia schreberi`，在右侧点“与另一物种比较”，再搜索 `Kadsura heteroclita`。点击分支图的金色圆环或“共同祖先”，点“返回比较”回到双物种事件列表。卡片里的两套年代对应不同校准方案，不可当成置信区间。[查看证据与取样范围](../kew.md#共同祖先信息卡)
 
 ### 查看项目覆盖率与事件库
 

@@ -1,8 +1,8 @@
-# Plant Nuclear Phylogeny Skill · v5.2.0
+# Plant Nuclear Phylogeny Skill · v5.3.0
 
 用核基因文献为自己的植物材料构建系统发育综合树，也可以把这些材料放到 Kew 被子植物总树中，查看亲缘关系和有文献依据的多倍化事件。
 
-[下载 v5.2.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/archive/refs/tags/v5.2.0.zip) · [使用教程](docs/使用教程.md) · [Skill 说明](docs/Skill说明.md) · [更新记录](CHANGELOG.md) · [历史版本](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tags)
+[下载 v5.3.0 完整包](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/archive/refs/tags/v5.3.0.zip) · [使用教程](docs/使用教程.md) · [Skill 说明](docs/Skill说明.md) · [更新记录](CHANGELOG.md) · [历史版本](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tags)
 
 ![Kew 4.0 被子植物环形总树，左侧按目和科导航，右侧查看多倍化事件](docs/images/kew.png)
 
@@ -45,11 +45,15 @@ python -X utf8 scripts/kew_browser.py --open
 
 公共库的 **44 个 WGD 和 5 个 WGT** 位于 46 条分支。只显示通过本版审核的 A、B 级事件。分支上没有标记时，不能据此排除多倍化。项目物种的绿色标记表示学名匹配，材料身份仍需单独核实。
 
+## 查看共同祖先
+
+在分支图选中一个物种，点“与另一物种比较”，再选择第二个物种。点金色圆环或“共同祖先”查看两侧谱系、后代数量、原树 LPP、两套定年、共享多倍化事件和文献。[了解节点信息和缺失原因](kew.md#共同祖先信息卡)
+
 ## 项目树怎样验收
 
 项目树只保留项目清单内的材料。每个目标种至少要有一篇完成精读且直接取样的核基因原树论文。逐图核对取样、支持度与冲突，再整合分支和多倍化事件。证据不足的关系保留多叉。右侧可列出 WGDI 自比统计、文献倍性或染色体数，缺失项显示为 `—`。
 
-**断点续跑**　v5.2.0 使用 `scripts/project.py`。同一结果目录保存八阶段进度、待补证据和本轮输出。调用 Skill 的 AI 每批补证后复审，遇到受阻论文时继续其他任务。中断后指定原结果目录即可恢复。程序自动验图后还需执行者核对原文、拓扑与图面。[查看续跑说明](docs/Skill说明.md#五验收暂停和续跑)
+**断点续跑**　项目树使用 `scripts/project.py`。同一结果目录保存八阶段进度、待补证据和本轮输出。调用 Skill 的 AI 每批补证后复审，遇到受阻论文时继续其他任务。中断后指定原结果目录即可恢复。程序自动验图后还需执行者核对原文、拓扑与图面。[查看续跑说明](docs/Skill说明.md#五验收暂停和续跑)
 
 ![五个模拟材料的项目树](examples/Demo/Demo_project.svg)
 
@@ -59,6 +63,7 @@ python -X utf8 scripts/kew_browser.py --open
 
 | 标签 | 内容 |
 | --- | --- |
+| [v5.3.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v5.3.0) | 共同祖先信息卡、核基因树分支支持、两套分化年代与祖先路径事件 |
 | [v5.2.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v5.2.0) | 项目树断点续跑、逐批复审、受阻项跟踪与本轮图件核验 |
 | [v5.1.1](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v5.1.1) | 新增全属中文导航、异名检索、项目覆盖率和事件库信息 |
 | [v5.0.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v5.0.0) | 项目树八阶段、Kew 交互总树、公共多倍化事件库。程序位于 `scripts/` |

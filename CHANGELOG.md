@@ -1,5 +1,13 @@
 # 更新记录
 
+## [5.3.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v5.3.0) — 2026-12-21
+
+[比较 v5.2.0 与 v5.3.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/compare/v5.2.0...v5.3.0)
+
+- 点击双物种比较中的金色节点查看共同祖先，两侧取样、原树支持、两套分化年代及祖先路径事件可回查来源。支持子树节点映射和离线使用。
+- 20,373 个节点附 Kew 原树局部后验概率，4,718 个节点匹配两套定年。分别列出年轻与古老校准方案，标明取样情况和数据缺口。[查看方法与来源](kew.md#共同祖先信息卡)
+- 原项目树流程、Kew 拓扑与 49 条公共事件保持不变。
+
 ## [5.2.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/tree/v5.2.0) — 2026-12-20
 
 [比较 v5.1.1 与 v5.2.0](https://github.com/zibaitu/plant-nuclear-phylogeny-skill/compare/v5.1.1...v5.2.0)

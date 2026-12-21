@@ -93,9 +93,51 @@ def catalog_data():
     return dict(catalog=info, names=names, aliases=aliases)
 
 
+def node_evidence(tree):
+    """Match each displayed bifurcation to the same split in the full Kew tree."""
+    reference = base_tree()
+    data = json.loads(checked("nodes.json").read_text(encoding="utf-8"))
+    dates = {i: values for i, *values in data["dates"]}
+    offset = len(reference["names"])
+    # A subset renumbers nodes. Project the full tree onto the retained tips,
+    # dropping empty sides, then compare both children in the original leaf order.
+    ranks = {name: i for i, name in enumerate(tree["names"])}
+
+    def splits(t):
+        span = {i: (ranks[name], ranks[name]) for i, name in enumerate(t["names"]) if name in ranks}
+        result = {}
+        for parent, child in reversed(list(zip(t["parent"], t["child"]))):
+            if child not in span:
+                continue
+            if parent not in span:
+                span[parent] = span[child]
+                continue
+            low, end = span[child]
+            mid, high = span[parent]
+            if mid != end + 1:
+                raise ValueError("Unexpected Kew leaf order or split in node annotation")
+            span[parent] = low, high
+            result[low, mid, high] = parent
+        return result
+
+    full = splits(reference)
+    view = splits(tree)
+    if full.keys() != view.keys() or len(view) != len(ranks)-1:
+        raise ValueError("Node evidence requires a verified Kew 4.0 subtree")
+    sampled = [ranks[reference["names"][i]] for i in data["sampled"] if reference["names"][i] in ranks]
+    nodes = {i: [full[key], data["lpp"][full[key]-offset], *dates.get(full[key], [])]
+             for key, i in view.items()}
+    return dict(nodes=nodes, datedTips=sampled)
+
+
+def viewer_revision():
+    template = (SCRIPTS / "kew_view.html").read_bytes()
+    return hashlib.sha256(template).hexdigest() + ":" + version()["sha256"]["nodes.json"]
+
+
 def render(tree):
     template = (SCRIPTS / "kew_view.html").read_text(encoding="utf-8")
-    catalog = json.dumps(catalog_data(), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    catalog = json.dumps(dict(catalog_data(), **node_evidence(tree)), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     template = template.replace("/* CATALOG_DATA */", f"const publicData = {catalog};")
     data = json.dumps(tree, separators=(",", ":")).replace("<", "\\u003c")
     return template.replace("/* TREE_DATA */", f"const tree = {data};").encode("utf-8")
@@ -124,6 +166,7 @@ def refresh(viewer, tree, record, db=None):
     save_library(db)
     record.pop("events", None)
     content = render(tree)
+    record["viewerRevision"] = viewer_revision()
     digest = hashlib.sha256(content).hexdigest()
     if record.get("sha256") != digest:
         # Either checksum is recoverable if the process stops between the two renames.
@@ -170,7 +213,8 @@ def load_viewer():
             if record.get("managed") and record.get("release") != version()["release"]:
                 return initialize(record)
             tree = read_tree(content.decode("utf-8"))
-            if "previous" in record or "projects" not in record or record.get("release") != version()["release"]:
+            if ("previous" in record or "projects" not in record or record.get("release") != version()["release"]
+                    or record.get("viewerRevision") != viewer_revision()):
                 record.pop("previous", None)
                 record["sha256"] = digest
                 refresh(viewer, tree, record)

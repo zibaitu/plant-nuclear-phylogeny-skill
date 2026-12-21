@@ -4,6 +4,14 @@
 
 树和样本清单来自 Royal Botanic Gardens, Kew，2026 年 4 月发布的 [Kew Tree of Life Explorer 4.0](https://sftp.kew.org/pub/treeoflife/releases/4.0/)，遵循 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。保留核基因树拓扑，移除外群、去除重复样本、标准化名称并重绘。物种级保留 20,375 个末端，含仅定到属的记录。原始文件摘要、筛选规则及更名见 base.zip 内 sources.tsv、review.md 和 samples.tsv。附加事件由本技能依据文献整理，Kew 不负责审定这些标注。
 
+## 共同祖先节点数据
+
+`nodes.json` 单独保存原树支持和外部定年，未改动事件库。`lpp` 按全树内部节点编号减去 20,375 索引，空值表示原树未标注。`dates` 每行依次为全树节点编号、年轻方案 Ma、古老方案 Ma、该分支的共同取样末端数。`sampled` 为纳入对齐的全树末端编号。所有编号从 0 开始。参见[匹配规则及局限](../kew.md#共同祖先信息卡)。
+
+原树来自 Royal Botanic Gardens, Kew 的 [Tree of Life Explorer 4.0](https://treeoflife.kew.org/data-access)。定年数据源自 Zuntini、Carruthers 等（2024）[Phylogenomics and the rise of the angiosperms](https://doi.org/10.1038/s41586-024-07324-0)，使用其 [Zenodo 数据集](https://doi.org/10.5281/zenodo.10778207) 中 Trees.zip 的两棵 `4_*_tree_smoothing_10_pruned_for_diversification_analyses.tre`。两份来源均按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名使用。本版从标注和枝长提取对应分支的支持及两套定年，匹配后保留两位小数。原始文件校验值和重建方法见 [build_kew_nodes.R](../scripts/build_kew_nodes.R)。日常使用无需下载原始数据。
+
+## 多倍化事件来源
+
 来源编号来自 [1KP](https://doi.org/10.1038/s41586-019-1693-2) 和 [PGDD PhyloWGD](https://plantgenome.uga.edu/phylowgd)。各事件的原始研究和图号见 evidence.tsv、references.tsv。公开包不含原始论文或完整来源数据库。
 
 pending.tsv 分类中，excluded 表示已复核后排除于本树，pending 表示已有具体争议，outside 表示不属本树范围，taxonomy 表示待核分类，missing 表示无精确匹配，single 表示单个样本，incomplete 表示仅部分匹配，extra 表示共同祖先含额外末端，clade 表示样本恰为单系但仍需原文核验。仅凭样本分布无法证明事件位于哪条分支。
